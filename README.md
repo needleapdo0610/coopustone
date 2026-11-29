@@ -1,0 +1,105 @@
+# coopustone
+
+UI/UX design rules as Agent Skills. Install it, then say **"check my design"**. Your agent audits the project, reports every violation with `file:line`, the rule, and the fix, then offers to fix them.
+
+Every rule here has a concrete number and a credited source. We add new rules as we learn them (see [CHANGELOG](CHANGELOG.md)).
+
+## Quickstart (zero config)
+
+Run this in your project root:
+
+```bash
+git clone --depth 1 https://github.com/needleapdo0610/coopustone /tmp/coopustone && mkdir -p .claude/skills && cp -r /tmp/coopustone/skills/* .claude/skills/
+```
+
+Then tell your agent:
+
+> check my design
+
+That's it. The agent loads `design-review`, figures out your stack, runs the checker and every check module, and gives you a short report sorted by severity.
+
+### Other install locations
+
+| Agent | Where to copy `skills/*` |
+|---|---|
+| Claude Code (this project) | `.claude/skills/` |
+| Claude Code (all projects) | `~/.claude/skills/` |
+| Cursor | `.cursor/skills/` (Cursor also reads `.claude/skills/`) |
+| Any other agent | Copy the folders anywhere and add one line to `AGENTS.md` (or your rules file): `For design/UI/UX review, follow skills/design-review/SKILL.md.` |
+
+Keep the folders side by side. `design-review` links to the other skills by relative path (`../motion-principles/SKILL.md`).
+
+### Run the checker without an agent
+
+```bash
+python3 .claude/skills/design-review/scripts/design_check.py .            # markdown report, exit 1 on errors
+python3 .claude/skills/design-review/scripts/design_check.py . --json     # machine-readable
+```
+
+It needs only the Python 3 standard library. On a legacy codebase, use a ratchet: per-file violation counts may only go down.
+
+```bash
+python3 .claude/skills/design-review/scripts/design_check.py . --write-baseline .coopustone-baseline.json   # once, commit it
+python3 .claude/skills/design-review/scripts/design_check.py . --baseline .coopustone-baseline.json         # in CI / pre-commit
+```
+
+## Skills
+
+| Skill | Type | What it enforces | 中文 |
+|---|---|---|---|
+| [design-review](skills/design-review/SKILL.md) | **Entry point** | Detects the stack and checks the three escapes first (hard-coded colours, rebuilt primitives, hand-built overlays). Runs every module, writes the report, offers auto-fix, keeps the baseline ratchet, and asks for a human screenshot review | 說一句「檢查我的設計」就全案稽核、出報告、可自動修 |
+| [motion-principles](skills/motion-principles/SKILL.md) | Check (MOT) | UI animation <= 300ms, never linear, ease-out for enter/exit, `scale(0.95)` entrances, `0.97` press, reduced motion, frequency rule | 動效 300ms 內、不用 linear、尊重減少動態 |
+| [ux-laws](skills/ux-laws/SKILL.md) | Check (HIT) | Hit areas >= 2.75rem / 44px, plus Fitts, Hick, Miller, Doherty, Postel and Jakob | 點擊區至少 2.75rem，與常用 UX 法則 |
+| [loading-states](skills/loading-states/SKILL.md) | Check (LOAD) | No loader under 300ms, keep it >= 500ms once shown, skeleton vs spinner, per-block empty and error states, optimistic updates | 300ms 內不出 loader、出現至少 500ms |
+| [css-units-and-breakpoints](skills/css-units-and-breakpoints/SKILL.md) | Check (UNIT) | rem for text, % for layout, px for borders, px breakpoints, buttons that grow, font-scale test at 100/125/140% | 字用 rem、框線用 px、斷點用 px |
+| [design-tokens-and-ai-rules-check](skills/design-tokens-and-ai-rules-check/SKILL.md) | Check (ESC-01, TOK) | Tokens instead of literals, 4.5:1 contrast, one accent, radius and shadow rules, and the five-value check for AI output | 用 token、對比 4.5:1、五個值驗收 AI |
+| [theming](skills/theming/SKILL.md) | Check (THEME) | `data-theme` with CSS variables, no flash on load, safe persistence, accessible switcher, glass fallbacks, one meaning per colour | 主題切換不閃爍、玻璃有後備 |
+| [component-patterns](skills/component-patterns/SKILL.md) | Check (ESC-02/03, COPY) | Use existing primitives. Covers button copy, forms, controls, dialogs, undo, lists, truncation and settings | 用現成元件，按鈕、表單、對話框規則 |
+| [typography-and-layout](skills/typography-and-layout/SKILL.md) | Check (TYPE) | At most 3 type sizes, tabular numbers, 65ch line length, geometric display titles | 字級、等寬數字、幾何透視標題 |
+| [mock-first-workflow](skills/mock-first-workflow/SKILL.md) | Workflow | 2-3 tryable mocks on fake data before any decision. Unverified premises get labelled, and reports use the problem / fix / prompt format | 先出可試的稿再決定 |
+| [design-handoff-spec](skills/design-handoff-spec/SKILL.md) | Workflow | Turns an approved mock into an engineering spec with tokens, states, sizes, a motion table and a11y | 核准稿轉工程規格 |
+| [design-references](skills/design-references/SKILL.md) | Workflow | Vetted reference sources and how to turn a reference into rules | 參考來源與整理格式 |
+
+Every check module has the same parts: **Rules** (numbers are the pass/fail line), **Scan** (checker rule ids + `rg` patterns), **Manual checks**, **Do / Don't**, **Fix recipe**, a **paste-ready prompt**, and **Sources**.
+
+## What the checker catches automatically
+
+| Id | Rule |
+|---|---|
+| ESC-01 / 02 / 03 | Hard-coded colours outside token files; raw `<button>`/`<input>` when a primitive exists; hand-built `fixed inset-0` overlays |
+| MOT-01..06 | Linear easing; > 300ms; no reduced-motion handling; `scale(0)` entrances; hover without `(hover: hover)`; layout-property transitions |
+| UNIT-01..04 | px font sizes; rem/em in media queries; rem borders; fixed button heights |
+| HIT-01 | Interactive targets < 44px / 2.75rem (CSS and Tailwind) |
+| TOK-02 / 03 | Text contrast < 4.5:1; pure-black shadows |
+| LOAD-01 / 02 | Loaders with no 300ms delay or no 500ms minimum |
+| THEME-01 | `backdrop-filter` with no opaque fallback |
+| COPY-01 / 02 | "OK / Submit" labels; uppercase buttons |
+
+Every result is a heuristic, and the agent confirms each one in the file before reporting it. Lint is not visual QA. Rules can't judge whether a layout looks good, so every report ends by asking a person to review screenshots.
+
+Tests: `python3 skills/design-review/scripts/test_design_check.py` (fixtures in `skills/design-review/scripts/fixtures/`).
+
+## Adding or updating a rule
+
+1. Put the rule in the right check module: the number, a Do / Don't, the fix, and the source URL. Never add a rule without a source, and label estimates as estimates.
+2. If the rule can be grepped, add it to `RULES` in `design_check.py`, add a failing line to `fixtures/bad/` and a passing one to `fixtures/good/`, then run the tests.
+3. Add a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md).
+4. If a new rule conflicts with an existing one, say so in the module and keep the existing rule until it is explicitly changed.
+
+## Credits
+
+The rules come from these public sources, credited per skill:
+- Charles Liu ([@charles.unemployed](https://www.instagram.com/charles.unemployed/)): UX and animation principles, design terms, practical animation tips.
+- Uxy ([@uxy.app](https://www.instagram.com/uxy.app/)): real-screen UI fixes.
+- Philo ([@cs2pm_ghost](https://www.instagram.com/cs2pm_ghost/)): rules files with a five-value check; design systems as automatic checks.
+- Jakub Krehel: [outtrue](https://github.com/jakubkrehel/outtrue) (MIT), Oxlint rules for design systems.
+- Bhavesh Bafana ([@coding_gyaan.ai](https://www.instagram.com/coding_gyaan.ai/)): CSS units.
+- A Designer ([@a_designer_my](https://www.instagram.com/a_designer_my/)): geometric title typography.
+- Anthropic [knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins): the design-handoff format.
+- Kombai Gallery, Mobbin, Apple HIG, Material Design, WCAG 2.2.
+
+These skills paraphrase and summarise their sources. They don't reproduce any source's media.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,10 @@
+.card { color: #bdbdbd; background: #ffffff; transition: transform 400ms linear; }
+.title { font-size: 18px; }
+.icon-btn { width: 32px; height: 32px; }
+.primary-button { height: 40px; text-transform: uppercase; }
+.panel { transition: width 200ms ease-out; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); border: 0.0625rem solid #ccc; }
+.glass { backdrop-filter: blur(20px); }
+.pop-enter { transform: scale(0); opacity: 0; }
+a:hover { color: #3366ff; }
+@media (min-width: 48rem) { .grid { display: grid; } }
+.my-overlay { position: fixed; inset: 0; }

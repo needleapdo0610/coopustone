@@ -1,0 +1,9 @@
+.card { color: var(--ink); background: var(--paper); transition: transform 200ms var(--ease-out); }
+.title { font-size: 1.125rem; }
+.icon-btn { position: relative; min-width: 2.75rem; min-height: 2.75rem; }
+.primary-button { min-height: 2.75rem; padding: 0.5rem 1rem; }
+.glass { backdrop-filter: blur(20px); }
+@supports not (backdrop-filter: blur(1px)) { .glass { background: var(--paper); } }
+@media (hover: hover) and (pointer: fine) { a:hover { color: var(--ink); } }
+@media (min-width: 768px) { .grid { display: grid; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }

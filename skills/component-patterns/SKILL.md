@@ -1,0 +1,59 @@
+---
+name: component-patterns
+description: >-
+  Check module for component behaviour and UI copy. Use when reviewing
+  buttons, forms and validation, controls (toggle/checkbox/radio/select/
+  slider), dialogs, delete/undo, lists, pagination, truncation, settings pages,
+  or raw elements and overlays that bypass the design system's primitives.
+---
+# Component patterns and copy (ESC-02, ESC-03, COPY, CMP)
+
+## Rules
+**Use the primitives**
+1. ESC-02: if the project has `Button` / `Input` / `Dialog` components, raw `<button>`, `<input>` or hand-built overlays outside those components are escapes. Use the primitive.
+2. ESC-03: never hand-build a full-screen overlay (`fixed inset-0` div). The Dialog/Sheet primitive owns focus trap, Esc to close, scroll lock, `aria-modal`, and return focus.
+
+**Buttons and copy**
+3. Labels say what happens ("Cancel trip", "Save draft"), never "OK", "Yes", "Confirm", "Submit"; sentence case, not ALL CAPS. Fixed short pairs (OK/Cancel in system dialogs) may sit side by side; labels that can grow stack or wrap.
+4. One primary button per view; it is the only accent-coloured element.
+5. No redundant helper labels: let the layout explain itself. Internal code names never appear as UI copy.
+
+**Forms**
+6. Rules go in helper text under the field, not in the placeholder. Mark only optional fields. Keep submit enabled; on submit, show the error under the first missing field. Validate on blur, hide the error as soon as it is valid. Errors are red + icon, no bold, caps or bigger size. Messages say what went wrong and how to fix it.
+
+**Choosing controls**
+7. Toggle = applies immediately; checkbox = consent that waits for submit. Known dates (birthday) are typed; a calendar only when choosing. <= 4 options -> radio buttons; >= 5 -> select. Slider to explore, text field for exact values (offer both when both matter).
+
+**Dialogs, delete, undo**
+8. Dialog title asks the real question ("Cancel trip?"), body states the one consequence in one line ("You'll be charged $5"), buttons name both outcomes ("Keep trip" / "Cancel trip"), primary is dark, equal padding (1.5rem).
+9. Reversible actions run immediately with an Undo snackbar (delay sends a few seconds so Undo works). Confirmation dialogs only for irreversible actions (delete account). Sending or posting something externally needs an explicit click, never a typed "y" or Enter.
+
+**Lists, truncation, settings**
+10. Row titles use what users remember (a place, a name), not IDs. Status is plain grey text, not a coloured badge. One action button per row; the row itself opens details. Pagination where users re-find or bulk-select; infinite scroll only for feeds. In horizontal scrollers let the last chip be cut by the edge.
+11. Never truncate amounts; truncate names. Middle-truncate when endings differ (file names), end-truncate otherwise. Abbreviate approximate counts (1.2B). Show a tooltip with the full text.
+12. Settings: titled sections, current value shown on the row, chevron only on rows that open a screen, destructive action last, red, no chevron.
+13. Checkout/price lists: right-align prices, `tabular-nums`, bold only the total, honest fee names; the button never clips the price at 200% text.
+
+## Scan
+Automated: ESC-02 raw `<button>`/`<input>` when a `Button`/`Input` primitive file exists, ESC-03 `fixed inset-0` divs or `position: fixed; inset: 0` outside Dialog/Modal/Sheet files, COPY-01 generic labels, COPY-02 uppercase buttons.
+Manual greps:
+```bash
+rg -n "<button|<input|<select|<dialog|role=\"dialog\"|fixed inset-0" --glob '*.{jsx,tsx,vue,svelte,html}'
+rg -n "placeholder=" --glob '*.{jsx,tsx,vue,svelte,html}'
+rg -n "confirm\(|window\.confirm|Are you sure" --glob '*.{js,jsx,ts,tsx,vue,svelte}'
+rg -n "text-overflow|truncate|line-clamp" ; rg -n "disabled=\{" --glob '*.{jsx,tsx}'
+```
+
+## Do / Don't
+- Do: `<Dialog title="Cancel trip?">You'll be charged $5. [Keep trip] [Cancel trip]</Dialog>`
+- Don't: `<div className="fixed inset-0">Are you sure? [OK] [Cancel]</div>`
+- Do: delete -> row disappears -> "Deleted. Undo". Don't: "Are you sure?" on every reversible delete.
+
+## Paste-ready prompt
+```
+Review components and copy. Replace raw <button>/<input> and hand-built fixed inset-0 overlays with the project's Button/Input/Dialog primitives. Button labels state the action in sentence case (never OK/Yes/Submit, never ALL CAPS); one primary per view. Forms: rules as helper text, mark optional only, submit stays enabled, validate on blur, error under the field. Controls: toggle = immediate, checkbox = on submit, <=4 options radio, >=5 select. Dialogs ask the real question and name both outcomes. Reversible actions get Undo instead of a confirm. Never truncate amounts; middle-truncate file names. Settings rows show current values; chevrons only on rows that navigate. Output file:line and the fix.
+```
+
+## Sources
+- Uxy (@uxy.app), https://www.instagram.com/uxy.app/: buttons https://www.instagram.com/p/DfvX42tovIV/, forms https://www.instagram.com/p/DerLFVuB339/ https://www.instagram.com/p/DfaudXHIA9K/, controls https://www.instagram.com/p/DfTHXNfoJKC/ https://www.instagram.com/p/DfYNyUiI1JB/, undo https://www.instagram.com/p/DfDJqHvoKIy/, lists https://www.instagram.com/p/DfAuLfvIvG_/, truncation https://www.instagram.com/p/Dfx4Nj8o_Vi/, settings https://www.instagram.com/p/DfrIXMEISlV/, checkout https://www.instagram.com/p/DfFGIpYoZ97/.
+- Philo (@cs2pm_ghost), https://www.instagram.com/reel/DgW31LnpnTN/, and outtrue by Jakub Krehel, https://github.com/jakubkrehel/outtrue (no-rebuilt-primitives, hand-built overlays).

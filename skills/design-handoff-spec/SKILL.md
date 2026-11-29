@@ -16,7 +16,7 @@ Output format adapted from Anthropic's `knowledge-work-plugins` design-handoff s
 4. Read every transition from the prototype and fill the motion table (trigger, duration token, easing token, what changes). One easing per row.
 5. Cover every state: default, hover, active/pressed, focus, disabled, loading (300ms show delay, 500ms minimum, per-block skeleton with copy that says what is loading, no layout shift), empty, error, partial.
 6. Window sizes come from the product's real targets (e.g. a desktop app's default and minimum window from its config), not generic phone breakpoints. Include font scale 100/125/140% and light/dark.
-7. Mark anything not confirmed in code as **Unverified**. Run `design-review` on the prototype before handing off.
+7. Mark anything not confirmed in code as **Unverified**. Run `coopustone` on the prototype before handing off.
 
 ## Template
 ```markdown

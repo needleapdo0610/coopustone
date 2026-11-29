@@ -2,7 +2,7 @@
 """coopustone design checker: dependency-free scan for the greppable design rules.
 
 Usage:
-  python3 design_check.py [PATH ...] [--json] [--max-per-rule N]
+  python3 design_check.py [PATH ...] [--json] [--max-per-rule N] [--only MODULES]
   python3 design_check.py [PATH ...] --write-baseline .coopustone-baseline.json
   python3 design_check.py [PATH ...] --baseline .coopustone-baseline.json
 
@@ -12,6 +12,11 @@ Baseline (ratchet) for legacy projects: per-file error+warn counts may only go d
 More than the baseline fails; fewer passes and tells you to re-write the baseline.
 Every finding is a heuristic. The agent must open the file and confirm before fixing.
 Rule ids match the check modules in ../../<module>/SKILL.md.
+
+--only takes a comma-separated list of module names, short aliases or rule ids/prefixes,
+e.g. --only motion,ux-laws  or  --only loading  or  --only ESC,TOK-02.
+Short aliases: motion, ux (hit), loading, units (css), tokens (color, colour, escapes),
+theming (theme, dark), components (copy), typography (type). "all" = no filter.
 """
 import json
 import os
@@ -72,6 +77,45 @@ RULES = {
                 "Use sentence case for buttons; ALL CAPS reads slower."),
 }
 
+ALIASES = {
+    "motion": "motion-principles", "animation": "motion-principles",
+    "ux": "ux-laws", "hit": "ux-laws",
+    "loading": "loading-states",
+    "units": "css-units-and-breakpoints", "css": "css-units-and-breakpoints", "breakpoints": "css-units-and-breakpoints",
+    "tokens": "design-tokens-and-ai-rules-check", "color": "design-tokens-and-ai-rules-check",
+    "colour": "design-tokens-and-ai-rules-check", "contrast": "design-tokens-and-ai-rules-check",
+    "theming": "theming", "theme": "theming", "dark": "theming",
+    "components": "component-patterns", "copy": "component-patterns",
+    "typography": "typography-and-layout", "type": "typography-and-layout",
+}
+
+
+def resolve_only(spec):
+    """Return the set of rule ids selected by --only, or None for no filter. Raises ValueError on unknown names."""
+    if not spec:
+        return None
+    selected = set()
+    for raw in spec.split(","):
+        name = raw.strip()
+        if not name:
+            continue
+        low = name.lower()
+        if low == "all":
+            return None
+        if low in ("escapes", "esc"):
+            selected |= {r for r in RULES if r.startswith("ESC-")}
+            continue
+        module = ALIASES.get(low, low)
+        by_module = {r for r, v in RULES.items() if v[1] == module}
+        by_id = {r for r in RULES if r == name.upper() or r.startswith(name.upper().rstrip("-") + "-")}
+        if not (by_module or by_id):
+            if module == "typography-and-layout":
+                continue  # module exists but has no automated rules yet; manual checks only
+            raise ValueError(f"unknown module or rule for --only: {name}")
+        selected |= by_module | by_id
+    return selected
+
+
 DUR = re.compile(r"(?<![\w.-])(\d*\.?\d+)(ms|s)\b")
 HEX = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b")
 CSS_ANIM_DECL = re.compile(r"\b(transition|animation)(-duration|-timing-function)?\s*:\s*([^;{}]+)", re.I)
@@ -122,7 +166,8 @@ def contrast(a, b):
 
 
 class Scanner:
-    def __init__(self, max_per_rule=40):
+    def __init__(self, max_per_rule=40, only=None):
+        self.only = only
         self.findings = []
         self.max_per_rule = max_per_rule
         self.project = {"anim": None, "reduced": False, "hover": None, "hover_mq": False,
@@ -135,6 +180,8 @@ class Scanner:
         self.primitives = set()
 
     def add(self, rule, path, line, detail):
+        if self.only is not None and rule not in self.only:
+            return
         self.findings.append({"rule": rule, "file": path, "line": line, "detail": detail.strip()[:160]})
 
     def scan(self, paths):
@@ -309,8 +356,10 @@ class Scanner:
 def to_markdown(sc, root):
     fs, shown, counts = sc.report()
     sev = {s: sum(1 for f in fs if RULES[f["rule"]][0] == s) for s in SEV_ORDER}
+    scope = getattr(sc, "only_spec", None)
     L = ["# Design check (automated pass)", "",
-         f"Scanned {sc.files} files under `{root}`. Errors {sev['error']}, warnings {sev['warn']}, info {sev['info']}.",
+         f"Scanned {sc.files} files under `{root}`" + (f" (focus: {scope})" if scope else "") +
+         f". Errors {sev['error']}, warnings {sev['warn']}, info {sev['info']}.",
          "Heuristic results: confirm each one in the file before fixing.", ""]
     def rows(items):
         out = ["| Sev | Rule | Where | Problem | Fix |", "|---|---|---|---|---|"]
@@ -323,7 +372,7 @@ def to_markdown(sc, root):
     esc = [f for f in shown if f["rule"] in ESCAPES]
     rest = [f for f in shown if f["rule"] not in ESCAPES]
     if not fs:
-        L.append("No greppable violations found. Run the manual checks in design-review/SKILL.md.")
+        L.append("No greppable violations found. Run the manual checks in coopustone/SKILL.md.")
     if esc:
         L += ["## Design-system escapes (fix these first)", ""] + rows(esc) + [""]
     if rest:
@@ -356,11 +405,15 @@ def compare_baseline(current, baseline):
 
 
 def main(argv):
-    args, as_json, max_per, base_in, base_out = [], False, 40, None, None
+    args, as_json, max_per, base_in, base_out, only_spec = [], False, 40, None, None, None
     it = iter(argv)
     for a in it:
         if a == "--json":
             as_json = True
+        elif a == "--only":
+            only_spec = next(it)
+        elif a.startswith("--only="):
+            only_spec = a.split("=", 1)[1]
         elif a == "--baseline":
             base_in = next(it)
         elif a == "--write-baseline":
@@ -377,7 +430,16 @@ def main(argv):
         if not os.path.exists(p):
             print(f"not found: {p}", file=sys.stderr)
             return 2
-    sc = Scanner(max_per).scan(paths)
+    try:
+        only = resolve_only(only_spec)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 2
+    if only is not None and (base_in or base_out):
+        print("--only cannot be combined with a baseline (the baseline counts every rule)", file=sys.stderr)
+        return 2
+    sc = Scanner(max_per, only).scan(paths)
+    sc.only_spec = only_spec
     fs, shown, _ = sc.report()
     if base_out:
         with open(base_out, "w", encoding="utf-8") as fh:

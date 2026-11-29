@@ -1,53 +1,83 @@
 # coopustone
 
-UI/UX design rules as Agent Skills. Install it, then say **"check my design"**. Your agent audits the project, reports every violation with `file:line`, the rule, and the fix, then offers to fix them.
+UI/UX design rules as Agent Skills, behind one entry point. Install it, then type **`coopustone <what you want to improve>`**. Your agent works out which design areas you mean, scans only those parts of your project, and reports each violation with its `file:line`, the rule and the fix. Then it offers to fix them.
 
 Every rule here has a concrete number and a credited source. We add new rules as we learn them (see [CHANGELOG](CHANGELOG.md)).
 
-## Quickstart (zero config)
+## Quickstart
 
-Run this in your project root:
+Install it once from your project root:
 
 ```bash
-git clone --depth 1 https://github.com/needleapdo0610/coopustone /tmp/coopustone && mkdir -p .claude/skills && cp -r /tmp/coopustone/skills/* .claude/skills/
+rm -rf /tmp/coopustone && git clone --depth 1 https://github.com/needleapdo0610/coopustone /tmp/coopustone && mkdir -p .claude/skills .claude/commands && cp -r /tmp/coopustone/skills/* .claude/skills/ && cp /tmp/coopustone/.claude/commands/coopustone.md .claude/commands/
 ```
 
-Then tell your agent:
+Then tell your agent what bothers you:
 
-> check my design
+```text
+coopustone the animations feel stiff
+coopustone buttons are hard to tap on mobile
+coopustone 載入的時候畫面會閃
+coopustone dark mode looks off
+coopustone make it look more premium
+coopustone                      <- nothing after it = full audit
+```
 
-That's it. The agent loads `design-review`, figures out your stack, runs the checker and every check module, and gives you a short report sorted by severity.
+In Claude Code you can also type `/coopustone <...>`. Plain requests like "check my design" or "review my UI" work too.
+
+### What you say -> what gets checked
+
+| You say (examples) | 中文例子 | Modules checked |
+|---|---|---|
+| stiff / janky / slow animation, hover, easing | 動畫太生硬、轉場卡卡 | motion-principles |
+| hard to tap, small buttons, too many options | 按鈕不好點、選項太多 | ux-laws (+ component-patterns) |
+| loading flicker, spinner, blank or empty screen | 載入會閃、白畫面、空狀態 | loading-states |
+| breaks on resize or zoom, mobile layout, bigger font | 跑版、字放大就壞 | css-units-and-breakpoints |
+| colours, contrast, inconsistent, off-brand | 顏色不一致、看不清楚 | design-tokens-and-ai-rules-check |
+| dark mode, theme switch, glass | 深色模式怪怪的 | theming + tokens |
+| forms, dialogs, delete / undo, lists, copy | 表單、彈窗、刪除、文案 | component-patterns |
+| fonts, headings, jumping numbers | 字體、數字跳動 | typography-and-layout + units |
+| premium, polished, looks cheap | 質感、高級、看起來廉價 | tokens + typography (then motion) |
+| feels off, not smooth | 怪怪的、不順 | motion + loading |
+| accessibility, keyboard, screen reader | 無障礙 | ux-laws + tokens + motion + components |
+| (nothing) / everything | （空白）、全部 | all modules |
+
+For a vague request, the agent picks the top 1-2 areas, says why, and offers a full audit afterwards. The full keyword list lives in [`skills/coopustone/SKILL.md`](skills/coopustone/SKILL.md), step 0.
 
 ### Other install locations
 
-| Agent | Where to copy `skills/*` |
-|---|---|
-| Claude Code (this project) | `.claude/skills/` |
-| Claude Code (all projects) | `~/.claude/skills/` |
-| Cursor | `.cursor/skills/` (Cursor also reads `.claude/skills/`) |
-| Any other agent | Copy the folders anywhere and add one line to `AGENTS.md` (or your rules file): `For design/UI/UX review, follow skills/design-review/SKILL.md.` |
+| Agent | Skills | Command |
+|---|---|---|
+| Claude Code (this project) | `.claude/skills/` | `.claude/commands/coopustone.md` (`$ARGUMENTS` = your text) |
+| Claude Code (all projects) | `~/.claude/skills/` | `~/.claude/commands/coopustone.md` |
+| Cursor | `.cursor/skills/` (Cursor also reads `.claude/skills/`) | Unverified: copy the same file to `.cursor/commands/coopustone.md`. Cursor appends the text you type after the command. We haven't tested whether it substitutes `$ARGUMENTS`. |
+| Any other agent | Copy the folders anywhere | Add one line to `AGENTS.md`: `When the user says "coopustone <...>" or asks for a design/UI/UX review, follow skills/coopustone/SKILL.md.` |
 
-Keep the folders side by side. `design-review` links to the other skills by relative path (`../motion-principles/SKILL.md`).
+Keep the skill folders side by side. `coopustone` links to the check modules by relative path (`../motion-principles/SKILL.md`).
 
 ### Run the checker without an agent
 
 ```bash
-python3 .claude/skills/design-review/scripts/design_check.py .            # markdown report, exit 1 on errors
-python3 .claude/skills/design-review/scripts/design_check.py . --json     # machine-readable
+python3 .claude/skills/coopustone/scripts/design_check.py .                      # full audit, exit 1 on errors
+python3 .claude/skills/coopustone/scripts/design_check.py . --only motion,ux     # focused
+python3 .claude/skills/coopustone/scripts/design_check.py . --json               # machine-readable
 ```
 
-It needs only the Python 3 standard library. On a legacy codebase, use a ratchet: per-file violation counts may only go down.
+`--only` takes these aliases: `motion, ux, loading, units, tokens, theming, components, typography, escapes`. It also takes full module names and rule ids (`ESC`, `TOK-02`).
+
+The checker needs only the Python 3 standard library. On a legacy codebase, use a ratchet: per-file violation counts may only go down.
 
 ```bash
-python3 .claude/skills/design-review/scripts/design_check.py . --write-baseline .coopustone-baseline.json   # once, commit it
-python3 .claude/skills/design-review/scripts/design_check.py . --baseline .coopustone-baseline.json         # in CI / pre-commit
+python3 .claude/skills/coopustone/scripts/design_check.py . --write-baseline .coopustone-baseline.json   # once, commit it
+python3 .claude/skills/coopustone/scripts/design_check.py . --baseline .coopustone-baseline.json         # in CI / pre-commit
 ```
 
 ## Skills
 
 | Skill | Type | What it enforces | 中文 |
 |---|---|---|---|
-| [design-review](skills/design-review/SKILL.md) | **Entry point** | Detects the stack and checks the three escapes first (hard-coded colours, rebuilt primitives, hand-built overlays). Runs every module, writes the report, offers auto-fix, keeps the baseline ratchet, and asks for a human screenshot review | 說一句「檢查我的設計」就全案稽核、出報告、可自動修 |
+| [coopustone](skills/coopustone/SKILL.md) | **Entry point** | Routes `coopustone <what to improve>` to the right modules, or runs a full audit when nothing follows. Detects the stack and checks the three escapes first (hard-coded colours, rebuilt primitives, hand-built overlays). Writes a focused report, offers auto-fix, keeps the baseline ratchet, and asks for a human screenshot review | 打「coopustone + 想改善的地方」就只查相關項目；空白就全案稽核 |
+| [design-review](skills/design-review/SKILL.md) | Alias | The v0.1 name, which now points to `coopustone` | 舊名稱，轉到 coopustone |
 | [motion-principles](skills/motion-principles/SKILL.md) | Check (MOT) | UI animation <= 300ms, never linear, ease-out for enter/exit, `scale(0.95)` entrances, `0.97` press, reduced motion, frequency rule | 動效 300ms 內、不用 linear、尊重減少動態 |
 | [ux-laws](skills/ux-laws/SKILL.md) | Check (HIT) | Hit areas >= 2.75rem / 44px, plus Fitts, Hick, Miller, Doherty, Postel and Jakob | 點擊區至少 2.75rem，與常用 UX 法則 |
 | [loading-states](skills/loading-states/SKILL.md) | Check (LOAD) | No loader under 300ms, keep it >= 500ms once shown, skeleton vs spinner, per-block empty and error states, optimistic updates | 300ms 內不出 loader、出現至少 500ms |
@@ -77,14 +107,15 @@ Every check module has the same parts: **Rules** (numbers are the pass/fail line
 
 Every result is a heuristic, and the agent confirms each one in the file before reporting it. Lint is not visual QA. Rules can't judge whether a layout looks good, so every report ends by asking a person to review screenshots.
 
-Tests: `python3 skills/design-review/scripts/test_design_check.py` (fixtures in `skills/design-review/scripts/fixtures/`).
+Tests: `python3 skills/coopustone/scripts/test_design_check.py` (fixtures in `skills/coopustone/scripts/fixtures/`).
 
 ## Adding or updating a rule
 
 1. Put the rule in the right check module: the number, a Do / Don't, the fix, and the source URL. Never add a rule without a source, and label estimates as estimates.
-2. If the rule can be grepped, add it to `RULES` in `design_check.py`, add a failing line to `fixtures/bad/` and a passing one to `fixtures/good/`, then run the tests.
-3. Add a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md).
-4. If a new rule conflicts with an existing one, say so in the module and keep the existing rule until it is explicitly changed.
+2. If the rule can be grepped, add it to `RULES` in `design_check.py` (its module decides which `--only` alias picks it up), add a failing line to `fixtures/bad/` and a passing one to `fixtures/good/`, then run the tests.
+3. If people describe the problem with new words, add them to the routing table in `skills/coopustone/SKILL.md` (EN + 繁中).
+4. Add a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md).
+5. If a new rule conflicts with an existing one, say so in the module and keep the existing rule until it is explicitly changed.
 
 ## Credits
 

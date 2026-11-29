@@ -2,7 +2,7 @@
 name: mock-first-workflow
 description: >-
   Use when a design change, redesign or new screen is requested, or when a
-  design-review fix would change how the product looks. Ship 2-3 tryable mocks
+  coopustone fix would change how the product looks. Ship 2-3 tryable mocks
   on fake data with real tokens before anyone decides or writes product code,
   and report design guidance as problem / fix / paste-ready prompt.
 ---

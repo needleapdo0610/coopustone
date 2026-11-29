@@ -8,8 +8,8 @@ import design_check as dc
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def rules(path):
-    return {f["rule"] for f in dc.Scanner().scan([os.path.join(HERE, "fixtures", path)]).findings}
+def rules(path, only=None):
+    return {f["rule"] for f in dc.Scanner(only=only).scan([os.path.join(HERE, "fixtures", path)]).findings}
 
 
 class FixtureTests(unittest.TestCase):
@@ -50,6 +50,39 @@ class FixtureTests(unittest.TestCase):
             self.assertEqual(run("--write-baseline", b).returncode, 0)
             self.assertEqual(run("--baseline", b).returncode, 0)
             self.assertEqual(run().returncode, 1)  # bad fixture has error-level findings
+
+    def test_only_filters_by_module_alias(self):
+        self.assertEqual(rules("bad", dc.resolve_only("motion")),
+                         {"MOT-01", "MOT-02", "MOT-03", "MOT-04", "MOT-05", "MOT-06"})
+        self.assertEqual(rules("bad", dc.resolve_only("loading")), {"LOAD-01", "LOAD-02"})
+        self.assertEqual(rules("bad", dc.resolve_only("ux-laws")), {"HIT-01"})
+
+    def test_only_combines_modules_and_rule_ids(self):
+        self.assertEqual(rules("bad", dc.resolve_only("theming, ESC, TOK-02")),
+                         {"THEME-01", "ESC-01", "ESC-02", "ESC-03", "TOK-02"})
+        self.assertEqual(rules("bad", dc.resolve_only("components")), {"ESC-02", "ESC-03", "COPY-01", "COPY-02"})
+
+    def test_only_all_and_unknown(self):
+        self.assertIsNone(dc.resolve_only("all"))
+        self.assertIsNone(dc.resolve_only(""))
+        self.assertEqual(dc.resolve_only("typography"), set())  # manual-only module
+        with self.assertRaises(ValueError):
+            dc.resolve_only("sparkles")
+
+    def test_every_alias_points_to_a_module(self):
+        skills = os.path.normpath(os.path.join(HERE, "..", ".."))
+        for alias, module in dc.ALIASES.items():
+            self.assertTrue(os.path.isfile(os.path.join(skills, module, "SKILL.md")), f"{alias} -> {module}")
+
+    def test_cli_only_exit_codes(self):
+        import subprocess, sys
+        bad = os.path.join(HERE, "fixtures", "bad")
+        run = lambda *a: subprocess.run([sys.executable, os.path.join(HERE, "design_check.py"), bad, *a],
+                                        capture_output=True, text=True)
+        self.assertEqual(run("--only", "loading").returncode, 0)   # warnings only
+        self.assertEqual(run("--only", "motion").returncode, 1)    # MOT-03 is an error
+        self.assertEqual(run("--only", "nope").returncode, 2)
+        self.assertIn("focus: loading", run("--only=loading").stdout)
 
     def test_contrast_math(self):
         self.assertAlmostEqual(dc.contrast("#000000", "#ffffff"), 21.0, places=1)

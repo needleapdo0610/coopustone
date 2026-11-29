@@ -12,7 +12,8 @@ description: >-
 ---
 # coopustone (entry point)
 
-Syntax: `coopustone <what you want to improve>` (or `/coopustone <...>` in Claude Code, or just "check my design").
+Syntax: `coopustone <what you want to improve>` (or just "check my design"). Depending on the tool it may arrive as `/coopustone <...>` (Claude Code, Cursor, Kiro, Cline, Zed, Copilot, Devin/Windsurf), `/coopustone:coopustone <...>` (Claude Code plugin), `$coopustone <...>` (Codex) or the `/coopustone` custom command (Gemini CLI).
+The improvement request is whatever text follows the trigger. Claude Code may append it as a final `ARGUMENTS: <text>` line; treat that line as the request. If there is no text, run the full audit.
 One sentence from the user is enough. Do not ask setup questions; inspect the project and start.
 
 ## 0. Route the request

@@ -1,0 +1,16 @@
+{
+  "name": "coopustone",
+  "description": "coopustone UI/UX design skills",
+  "owner": {
+    "name": "needleapdo0610",
+    "url": "https://github.com/needleapdo0610"
+  },
+  "plugins": [
+    {
+      "name": "coopustone",
+      "source": "./",
+      "description": "UI/UX design checks as Agent Skills: say 'coopustone <what to improve>' and get a focused audit with file:line, rule and fix.",
+      "version": "0.3.0"
+    }
+  ]
+}

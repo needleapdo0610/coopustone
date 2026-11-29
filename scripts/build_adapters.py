@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Generate every per-tool adapter from skills/ (the single source of truth).
+
+Usage:
+  python3 scripts/build_adapters.py          # write adapters/, .claude-plugin/
+  python3 scripts/build_adapters.py --check  # exit 1 if any generated file is stale
+
+Generated (do not edit by hand):
+  adapters/targets.tsv                         install plan read by install.sh
+  adapters/gemini/.gemini/commands/coopustone.toml
+  adapters/continue/.continue/rules/coopustone.md
+  adapters/generic/AGENTS.coopustone.md        block appended to AGENTS.md by --tool generic
+  .claude-plugin/plugin.json, .claude-plugin/marketplace.json
+Standard library only.
+"""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = "needleapdo0610/coopustone"
+ENTRY = "coopustone"
+
+# tool -> list of (kind, dest, accepted_alternatives, src)
+#   kind "skills": copy every skills/<name>/ into dest/<name>/
+#   kind "file":   copy adapters/<tool>/<dest> to <dest>
+#   kind "block":  append adapters/<src> between markers to <dest>
+# accepted_alternatives: other skills dirs the tool also reads; if one of them is
+# already planned, this target is skipped so the tool does not see duplicates.
+TOOLS = {
+    "claude":   {"detect": [".claude", "CLAUDE.md"],
+                 "targets": [("skills", ".claude/skills", [], "-")]},
+    "cursor":   {"detect": [".cursor", ".cursorrules"],
+                 "targets": [("skills", ".agents/skills", [".claude/skills"], "-")]},
+    "codex":    {"detect": [".codex", "AGENTS.md"],
+                 "targets": [("skills", ".agents/skills", [], "-")]},
+    "copilot":  {"detect": [".github/copilot-instructions.md", ".github/instructions", ".github/prompts",
+                            ".github/skills", ".github/agents"],
+                 "targets": [("skills", ".agents/skills", [".claude/skills", ".github/skills"], "-")]},
+    "gemini":   {"detect": [".gemini", "GEMINI.md"],
+                 "targets": [("skills", ".agents/skills", [], "-"),
+                             ("file", ".gemini/commands/coopustone.toml", [], "gemini/.gemini/commands/coopustone.toml")]},
+    "windsurf": {"detect": [".windsurf", ".windsurfrules", ".devin"],
+                 "targets": [("skills", ".agents/skills", [], "-")]},
+    "cline":    {"detect": [".clinerules", ".cline"],
+                 "targets": [("skills", ".agents/skills", [".claude/skills"], "-")]},
+    "roo":      {"detect": [".roo", ".roomodes"],
+                 "targets": [("skills", ".agents/skills", [], "-")]},
+    "zed":      {"detect": [".zed"],
+                 "targets": [("skills", ".agents/skills", [], "-")]},
+    "kiro":     {"detect": [".kiro"],
+                 "targets": [("skills", ".kiro/skills", [], "-")]},
+    "continue": {"detect": [".continue"],
+                 "targets": [("skills", ".agents/skills", [], "-"),
+                             ("file", ".continue/rules/coopustone.md", [], "continue/.continue/rules/coopustone.md")]},
+    "generic":  {"detect": [],
+                 "targets": [("skills", ".agents/skills", [], "-"),
+                             ("block", "AGENTS.md", [], "generic/AGENTS.coopustone.md")]},
+}
+DEFAULT_TOOLS = ["claude", "codex"]  # nothing detected: .claude/skills + .agents/skills covers most tools
+
+
+def front_matter(path):
+    text = open(path, encoding="utf-8").read()
+    m = re.match(r"---\nname: ([\w-]+)\ndescription: >-\n((?:  .*\n)+)---\n", text)
+    if not m:
+        raise SystemExit(f"bad front matter: {path}")
+    return m.group(1), " ".join(l.strip() for l in m.group(2).splitlines())
+
+
+def skills():
+    base = os.path.join(ROOT, "skills")
+    out = []
+    for name in sorted(os.listdir(base)):
+        p = os.path.join(base, name, "SKILL.md")
+        if os.path.isfile(p):
+            n, d = front_matter(p)
+            if n != name:
+                raise SystemExit(f"skill name {n!r} != folder {name!r}")
+            out.append((n, d))
+    return out
+
+
+def version():
+    for line in open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8"):
+        m = re.match(r"## (\d+\.\d+\.\d+)\b", line)
+        if m:
+            return m.group(1)
+    raise SystemExit("no release heading in CHANGELOG.md")
+
+
+POINTER = """Follow `{skill}` exactly (coopustone design checks).
+Text after the command is what the user wants to improve; empty means a full audit.
+Route it with step 0 of that file, scan only the matched modules
+(`python3 <skill folder>/scripts/design_check.py <project> --only <aliases>`),
+report findings with file:line, rule and fix, offer to auto-fix,
+and end with the human screenshot-review request."""
+
+
+def generated():
+    sk = skills()
+    names = [n for n, _ in sk]
+    if ENTRY not in names:
+        raise SystemExit("entry skill missing")
+    entry_desc = dict(sk)[ENTRY]
+    ver = version()
+    files = {}
+
+    rows = ["# tool\tkind\tdest\talternatives\tsrc  (generated by scripts/build_adapters.py)"]
+    for tool, spec in TOOLS.items():
+        for kind, dest, alts, src in spec["targets"]:
+            rows.append("\t".join([tool, kind, dest, ",".join(alts) or "-", src]))
+    rows.append("# detect\t" + "\t".join(f"{t}={','.join(s['detect']) or '-'}" for t, s in TOOLS.items()))
+    rows.append("# default\t" + ",".join(DEFAULT_TOOLS))
+    rows.append("# skills\t" + ",".join(names))
+    rows.append("# version\t" + ver)
+    files["adapters/targets.tsv"] = "\n".join(rows) + "\n"
+
+    gem_prompt = POINTER.format(skill=".agents/skills/coopustone/SKILL.md (or .gemini/skills/coopustone/SKILL.md)")
+    files["adapters/gemini/.gemini/commands/coopustone.toml"] = (
+        "# generated by scripts/build_adapters.py from skills/coopustone/SKILL.md\n"
+        'description = "coopustone: check and improve UI/UX design (e.g. /coopustone buttons hard to tap)"\n'
+        'prompt = """\n' + gem_prompt + "\n\nWhat the user wants to improve: {{args}}\n\"\"\"\n")
+
+    files["adapters/continue/.continue/rules/coopustone.md"] = (
+        "---\nname: coopustone\n"
+        f"description: {json.dumps(entry_desc[:300])}\n"
+        "alwaysApply: false\n---\n"
+        "<!-- generated by scripts/build_adapters.py -->\n"
+        "When the user says \"coopustone <what to improve>\" or asks to check, review or audit their design, UI or UX:\n"
+        + POINTER.format(skill=".agents/skills/coopustone/SKILL.md") + "\n")
+
+    files["adapters/generic/AGENTS.coopustone.md"] = (
+        "## coopustone (UI/UX design checks)\n"
+        "When the user says \"coopustone <what to improve>\" or asks to check, review or audit their design, UI or UX, "
+        "open `.agents/skills/coopustone/SKILL.md` and follow it exactly. Check modules live next to it in `.agents/skills/`.\n")
+
+    plugin = {
+        "name": "coopustone",
+        "displayName": "coopustone",
+        "version": ver,
+        "description": "UI/UX design checks as Agent Skills: say 'coopustone <what to improve>' and get a focused audit with file:line, rule and fix.",
+        "author": {"name": "needleapdo0610", "url": "https://github.com/needleapdo0610"},
+        "homepage": f"https://github.com/{REPO}",
+        "repository": f"https://github.com/{REPO}",
+        "license": "MIT",
+        "keywords": ["design", "ui", "ux", "accessibility", "motion", "design-system", "lint"],
+    }
+    market = {
+        "name": "coopustone",
+        "description": "coopustone UI/UX design skills",
+        "owner": {"name": "needleapdo0610", "url": "https://github.com/needleapdo0610"},
+        "plugins": [{"name": "coopustone", "source": "./", "description": plugin["description"], "version": ver}],
+    }
+    files[".claude-plugin/plugin.json"] = json.dumps(plugin, indent=2, ensure_ascii=False) + "\n"
+    files[".claude-plugin/marketplace.json"] = json.dumps(market, indent=2, ensure_ascii=False) + "\n"
+    return files
+
+
+def main(argv):
+    check = "--check" in argv
+    stale = []
+    for rel, content in generated().items():
+        path = os.path.join(ROOT, rel)
+        current = open(path, encoding="utf-8").read() if os.path.exists(path) else None
+        if current != content:
+            stale.append(rel)
+            if not check:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(content)
+    if check:
+        if stale:
+            print("stale generated files (run python3 scripts/build_adapters.py):\n  " + "\n  ".join(stale))
+            return 1
+        print("adapters up to date")
+        return 0
+    print("wrote: " + (", ".join(stale) if stale else "nothing (already up to date)"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

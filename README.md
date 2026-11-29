@@ -6,11 +6,31 @@ Every rule here has a concrete number and a credited source. We add new rules as
 
 ## Quickstart
 
-Install it once from your project root:
+Install it once from your project root (bash, no Node needed):
 
 ```bash
-rm -rf /tmp/coopustone && git clone --depth 1 https://github.com/needleapdo0610/coopustone /tmp/coopustone && mkdir -p .claude/skills .claude/commands && cp -r /tmp/coopustone/skills/* .claude/skills/ && cp /tmp/coopustone/.claude/commands/coopustone.md .claude/commands/
+curl -fsSL https://raw.githubusercontent.com/needleapdo0610/coopustone/main/install.sh | bash
 ```
+
+The installer detects which agent tools your project uses (`.claude/`, `.cursor/`, `.gemini/`, `.kiro/`, ...) and installs the skills where each one looks. If it finds none, it installs for Claude Code and the shared `.agents/skills/` folder. Options:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/needleapdo0610/coopustone/main/install.sh | bash -s -- --tool cursor,gemini   # pick tools
+curl -fsSL https://raw.githubusercontent.com/needleapdo0610/coopustone/main/install.sh | bash -s -- --update              # latest version, same tools
+curl -fsSL https://raw.githubusercontent.com/needleapdo0610/coopustone/main/install.sh | bash -s -- --uninstall           # remove, restore backups
+curl -fsSL https://raw.githubusercontent.com/needleapdo0610/coopustone/main/install.sh | bash -s -- --list                # dry run
+```
+
+Tools: `claude, cursor, codex, copilot, gemini, windsurf, cline, roo, zed, kiro, continue, generic` (or `all`). Re-running is safe. If a file it wants to write already exists and isn't from coopustone, it is moved to `<name>.coopustone-backup-<timestamp>` first, and `--uninstall` puts it back. State lives in `.coopustone/`.
+
+Claude Code can also install it as a plugin:
+
+```text
+/plugin marketplace add needleapdo0610/coopustone
+/plugin install coopustone@coopustone
+```
+
+Plugin skills are namespaced, so the command becomes `/coopustone:coopustone <...>`.
 
 Then tell your agent what bothers you:
 
@@ -23,7 +43,7 @@ coopustone make it look more premium
 coopustone                      <- nothing after it = full audit
 ```
 
-In Claude Code you can also type `/coopustone <...>`. Plain requests like "check my design" or "review my UI" work too.
+Most tools also take it as a slash command, `/coopustone <...>` (see the table below). Plain requests like "check my design" or "review my UI" work too.
 
 ### What you say -> what gets checked
 
@@ -44,14 +64,28 @@ In Claude Code you can also type `/coopustone <...>`. Plain requests like "check
 
 For a vague request, the agent picks the top 1-2 areas, says why, and offers a full audit afterwards. The full keyword list lives in [`skills/coopustone/SKILL.md`](skills/coopustone/SKILL.md), step 0.
 
-### Other install locations
+### Supported tools
 
-| Agent | Skills | Command |
-|---|---|---|
-| Claude Code (this project) | `.claude/skills/` | `.claude/commands/coopustone.md` (`$ARGUMENTS` = your text) |
-| Claude Code (all projects) | `~/.claude/skills/` | `~/.claude/commands/coopustone.md` |
-| Cursor | `.cursor/skills/` (Cursor also reads `.claude/skills/`) | Unverified: copy the same file to `.cursor/commands/coopustone.md`. Cursor appends the text you type after the command. We haven't tested whether it substitutes `$ARGUMENTS`. |
-| Any other agent | Copy the folders anywhere | Add one line to `AGENTS.md`: `When the user says "coopustone <...>" or asks for a design/UI/UX review, follow skills/coopustone/SKILL.md.` |
+"Docs" means the official docs say the tool loads skills from that folder and supports that trigger. We tested the installer for every tool, and the Claude Code plugin with the real CLI, but we have not opened each IDE to watch it load the skills. Links and details: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+
+| Tool | What gets installed where | Trigger | Status |
+|---|---|---|---|
+| Claude Code | skills -> `.claude/skills/` (or the plugin above) | `/coopustone <...>`, plugin `/coopustone:coopustone <...>` | Docs; plugin tested |
+| Cursor | skills -> `.agents/skills/` (`.claude/skills/` if Claude is also selected) | `/coopustone <...>` | Docs |
+| Codex CLI / IDE | skills -> `.agents/skills/` | `$coopustone <...>` | Docs |
+| GitHub Copilot | skills -> `.agents/skills/` (`.claude/skills/` if Claude is also selected) | `/coopustone <...>` in VS Code chat | Docs (CLI slash 未驗證) |
+| Gemini CLI | skills -> `.agents/skills/`; command -> `.gemini/commands/coopustone.toml` | `/coopustone <...>` | Docs |
+| Windsurf (Devin Local) | skills -> `.agents/skills/` | `/coopustone <...>` | Docs |
+| Cline | skills -> `.agents/skills/` (`.claude/skills/` if Claude is also selected) | `/coopustone <...>` | Docs |
+| Roo Code | skills -> `.agents/skills/` | plain request | Docs (slash 未驗證) |
+| Zed | skills -> `.agents/skills/` | `/coopustone <...>` | Docs |
+| Kiro | skills -> `.kiro/skills/` | `/coopustone <...>` | Docs |
+| Continue | skills -> `.agents/skills/`; rule -> `.continue/rules/coopustone.md` | plain request | Rule: Docs; skills 未驗證 |
+| Anything else (`generic`) | skills -> `.agents/skills/`; a marked block in `AGENTS.md` | plain request | 未驗證 |
+
+Every tool also triggers on a plain request ("coopustone dark mode looks off", "check my design"). There is no `install.ps1` yet; on Windows use Git Bash or WSL.
+
+If you install for several tools, some tools may see the skills twice (for example Cursor reads both `.claude/skills/` and `.agents/skills/`). The installer avoids this where it can.
 
 Keep the skill folders side by side. `coopustone` links to the check modules by relative path (`../motion-principles/SKILL.md`).
 
@@ -107,7 +141,7 @@ Every check module has the same parts: **Rules** (numbers are the pass/fail line
 
 Every result is a heuristic, and the agent confirms each one in the file before reporting it. Lint is not visual QA. Rules can't judge whether a layout looks good, so every report ends by asking a person to review screenshots.
 
-Tests: `python3 skills/coopustone/scripts/test_design_check.py` (fixtures in `skills/coopustone/scripts/fixtures/`).
+Tests: `python3 skills/coopustone/scripts/test_design_check.py` (checker, fixtures in `skills/coopustone/scripts/fixtures/`) and `python3 -m unittest discover -s tests` (adapters are up to date; installer for every tool).
 
 ## Adding or updating a rule
 
@@ -115,7 +149,8 @@ Tests: `python3 skills/coopustone/scripts/test_design_check.py` (fixtures in `sk
 2. If the rule can be grepped, add it to `RULES` in `design_check.py` (its module decides which `--only` alias picks it up), add a failing line to `fixtures/bad/` and a passing one to `fixtures/good/`, then run the tests.
 3. If people describe the problem with new words, add them to the routing table in `skills/coopustone/SKILL.md` (EN + 繁中).
 4. Add a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md).
-5. If a new rule conflicts with an existing one, say so in the module and keep the existing rule until it is explicitly changed.
+5. Run `python3 scripts/build_adapters.py` to regenerate `adapters/` and `.claude-plugin/` from `skills/` (never edit those by hand), then run the tests.
+6. If a new rule conflicts with an existing one, say so in the module and keep the existing rule until it is explicitly changed.
 
 ## Credits
 

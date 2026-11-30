@@ -23,6 +23,11 @@ description: >-
 12. **Travel on arcs**, not straight lines; at the arc's peak scale up to 1.3 and grow the existing shadow (use your shadow tokens; the source gives no shadow values).
 13. **One focus at a time** (staging): only one thing animates for attention per moment. Instant theme / tab content swaps are fine; animate the indicator, not the content.
 14. Classic principles still apply as taste checks: squash and stretch, anticipation, follow-through, pose to pose, secondary action, exaggerated feedback, depth, overall appeal. Interruptible animation: a new input must be able to cancel or redirect a running one.
+15. **Shared-element transition**: the card or item the user taps should grow into the next page, keeping the same picture the whole way.
+16. **Direct manipulation**: a dragged item must stay under the finger and never trail behind.
+17. **Drag elevation**: a picked-up item should lift off the page; shadow and tilt show it is being held. Use existing shadow tokens; the source gives no shadow or tilt values.
+18. **Inertial scrolling**: a flick on a map or custom scroller should keep gliding and then slow to a stop, not end in a dead stop. The source gives no deceleration value.
+19. **Change blindness**: if an important change happens quietly in a corner (for example a cart count), animate it so it is seen (for example, fly the added item to the cart). Do not leave it as a silent badge update.
 
 ## Scan
 Automated (`design_check.py`): MOT-01 linear, MOT-02 > 300ms, MOT-03 no reduced-motion handling, MOT-04 `scale(0)`, MOT-05 hover without `(hover: hover)`, MOT-06 layout-property transitions.
@@ -40,6 +45,9 @@ Note: Framer Motion `duration` is in **seconds** (0.3 = 300ms). Check JS motion 
 - Popovers/menus set `transform-origin` toward their trigger.
 - Tooltip groups skip the delay after the first.
 - Nothing animates width/height without a documented reason.
+- A tap on a card/image uses a shared-element transition (same picture grows into the next page).
+- Dragged items stay under the finger, lift off with shadow and tilt, and do not trail.
+- Flick scrolling glides to a stop; important corner changes (add-to-cart and similar) are animated so they are seen.
 
 ## Do / Don't
 - Do: `transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);`
@@ -55,7 +63,7 @@ Note: Framer Motion `duration` is in **seconds** (0.3 = 300ms). Check JS motion 
 
 ## Paste-ready prompt
 ```
-Audit and fix all UI motion in this project. Rules: every UI animation <= 300ms (loops and celebrations excepted); never linear except progress bars and spinners; ease-out for enter/exit, ease-in-out for on-screen moves, custom cubic-bezier tokens; entrances start at scale(0.95)+opacity 0, never scale(0); buttons scale(0.97) on :active; popovers grow from their trigger via transform-origin; no animation on keyboard-driven moves or controls used all day; hover only inside @media (hover: hover) and (pointer: fine); animate transform/opacity, not layout; stagger groups but land within 300ms; honour prefers-reduced-motion by removing movement. List each change as file:line, before -> after.
+Audit and fix all UI motion in this project. Rules: every UI animation <= 300ms (loops and celebrations excepted); never linear except progress bars and spinners; ease-out for enter/exit, ease-in-out for on-screen moves, custom cubic-bezier tokens; entrances start at scale(0.95)+opacity 0, never scale(0); buttons scale(0.97) on :active; popovers grow from their trigger via transform-origin; no animation on keyboard-driven moves or controls used all day; hover only inside @media (hover: hover) and (pointer: fine); animate transform/opacity, not layout; stagger groups but land within 300ms; honour prefers-reduced-motion by removing movement. Shared-element transitions: the tapped card grows into the next page with the same picture the whole way. Dragged items stay under the finger, never trail, and lift off with shadow and tilt (existing shadow tokens only). Flick scrolling glides to a stop rather than a dead stop. Animate quiet corner changes so they are seen (for example, fly an item to the cart). Do not invent shadow, tilt or deceleration values. List each change as file:line, before -> after.
 ```
 
 ## Sources
@@ -63,3 +71,4 @@ Audit and fix all UI motion in this project. Rules: every UI animation <= 300ms 
 - Charles Liu (@charles.unemployed), "20 Practical Animation Tips (In under 40 seconds)", https://www.instagram.com/reel/DgQVS1SR235/ (posted 2026-11-27 UTC). Numbers above (0.97, 0.95, 180ms vs 400ms, stagger 0.07s, blur 2px, scale 1.3, 44px, cubic-bezier(0.645, 0.045, 0.355, 1)) come from that reel.
 - Charles Liu, "20 Design Terms You Should Know" (origin-aware, interruptible, stagger, ease-out), https://www.instagram.com/reel/Dfh24cUh4KF/.
 - Frequency-of-use rule as popularised by Emil Kowalski (animations.dev).
+- bendoescareer (@bendoescareer), "19 Principles of UX & Animation (In under 21 seconds) pt.2" (shared-element transition, drag stays under the finger, drag elevation, inertial scrolling, animate changes so they are seen), https://www.instagram.com/reel/DgQPAH4xd39/ (2026-11-28).

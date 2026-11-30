@@ -4,6 +4,13 @@ New rules and changes go under **Unreleased**. Releases are dated (YYYY-MM-DD).
 
 ## Unreleased
 
+## 0.4.0 - 2026-11-30
+### Added
+- Docs-only UX and motion rules from bendoescareer's "19 Principles of UX & Animation (In under 21 seconds) pt.2" (https://www.instagram.com/reel/DgQPAH4xd39/, 2026-11-28): reserve space before late-loading content so controls do not jump; show progress on long waits, not just a spinner; morph a submit button into the spinner then the check; shared-element transitions (the tapped card grows into the next page with the same picture); a dragged item stays under the finger and lifts off with shadow and tilt; inertial scrolling that glides to a stop; animate quiet corner changes so they are seen; dim everything behind a popup; stack toasts with the newest on top; give the cursor slack when aiming at a submenu; display card numbers in groups of four; items that belong together move together.
+- Password and similar rule checklists tick each rule off as the person types. Error messages still appear on blur.
+### Unchanged
+- No new `design_check.py` rules. Spinner remains allowed when the layout is unknown. Reversible Undo, odometer digits, skeleton-vs-spinner, last-item cut-off in horizontal scrollers, and progressive disclosure were already covered and were not duplicated. Shadow, tilt, scrim opacity, menu slack and deceleration values were not given in the source and were not invented.
+
 ## 0.3.0 - 2026-11-30
 ### Added
 - One-line installer `install.sh` (`curl -fsSL .../install.sh | bash`, bash only, no npx). Detects tools from project markers or takes `--tool`. Supports `--update`, `--uninstall` and `--list`. Re-running is idempotent. Existing non-coopustone files are backed up before being replaced and restored on uninstall. State lives in `.coopustone/`.

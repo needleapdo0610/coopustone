@@ -10,7 +10,7 @@
       "name": "coopustone",
       "source": "./",
       "description": "UI/UX design checks as Agent Skills: say 'coopustone <what to improve>' and get a focused audit with file:line, rule and fix.",
-      "version": "0.3.0"
+      "version": "0.4.0"
     }
   ]
 }

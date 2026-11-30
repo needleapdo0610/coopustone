@@ -7,6 +7,10 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INSTALL = os.path.join(ROOT, "install.sh")
+# Prefer /bin/bash so macOS tests run under 3.2.57, not a later Homebrew bash.
+# `bash -n` only uses the bash that is running it; the Linux box is bash 5 and
+# cannot prove 3.2 compatibility — that check is the macOS test run.
+BASH = "/bin/bash" if os.path.isfile("/bin/bash") else "bash"
 SK = "coopustone/SKILL.md"
 
 EXPECT = {
@@ -29,7 +33,7 @@ MARKER = {"claude": ".claude", "cursor": ".cursor", "codex": ".codex", "copilot"
 
 
 def run(d, *args, stdin=None):
-    cmd = ["bash", "-s", "--"] if stdin else ["bash", INSTALL]
+    cmd = [BASH, "-s", "--"] if stdin else [BASH, INSTALL]
     return subprocess.run(cmd + ["--source", ROOT, "--dir", d, *args], capture_output=True, text=True, input=stdin)
 
 
@@ -63,6 +67,10 @@ class InstallTests(unittest.TestCase):
         r = run(self.d, *args, **kw)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r
+
+    def test_script_parses_under_bash_n(self):
+        r = subprocess.run([BASH, "-n", INSTALL], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_each_tool_install_and_uninstall(self):
         for tool, paths in EXPECT.items():

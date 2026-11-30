@@ -132,8 +132,11 @@ done
 PLAN=""   # lines: kind|dest|src
 planned_dest() { printf '%s\n' "$PLAN" | awk -F'|' -v d="$1" '$2==d{f=1} END{exit !f}'; }
 # claude first so tools that also read .claude/skills can reuse it
-ORDERED="$(for t in claude cursor codex copilot gemini windsurf cline roo zed kiro continue generic; do
-  case ",$TOOLS," in *",$t,"*) printf '%s ' "$t" ;; esac; done)"
+# A plain loop: macOS /bin/bash 3.2 cannot parse `case` inside `$(...)`.
+ORDERED=""
+for t in claude cursor codex copilot gemini windsurf cline roo zed kiro continue generic; do
+  case ",$TOOLS," in *",$t,"*) ORDERED="$ORDERED$t " ;; esac
+done
 for t in $ORDERED; do
   while IFS=$'\t' read -r tool kind dest alts src; do
     [ "$tool" = "$t" ] || continue

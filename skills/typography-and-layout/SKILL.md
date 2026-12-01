@@ -10,7 +10,7 @@ description: >-
 ## Rules
 1. **At most three type sizes per screen**; body around 1.0625rem (17px) on mobile-style UIs. Hierarchy: the key number is large; labels are small and grey.
 2. **Changing numbers use `font-variant-numeric: tabular-nums`** (prices, timers, P&L, tables) so digits do not jitter. Right-align numeric columns.
-3. **Line length ~65 characters** for reading text (`max-width: 65ch`). Avoid widows and orphans in headings and short paragraphs (`text-wrap: balance` for headings, `text-wrap: pretty` for paragraphs where supported).
+3. **Line length ~65 characters** for reading text (`max-width: 65ch`); never more than 80 characters, or 40 for CJK text (WCAG 1.4.8). Avoid widows and orphans in headings and short paragraphs (`text-wrap: balance` for headings, `text-wrap: pretty` for paragraphs where supported).
 4. **Leading**: small UI text line-height >= 1.3.
 5. **Optical centre**: nudge asymmetric icons (play triangles) toward their visual centre.
 6. **Display titles (geometric perspective)**: only for one hero / cover / brand / large empty-state title per screen, never for body text, buttons or labels. Pick one shape:
@@ -48,3 +48,4 @@ Tighten typography: at most 3 type sizes per screen, rem units, key numbers larg
 - Uxy (@uxy.app): type sizes https://www.instagram.com/p/DfW8B7oIFoJ/, tabular numbers https://www.instagram.com/p/DfAIessIV3z/, optical centre https://www.instagram.com/p/Deoi7f0toc5/.
 - Charles Liu (@charles.unemployed), "20 Design Terms" (kerning, tracking, leading, x-height, line length, widow, orphan, optical centre, tabular numbers), https://www.instagram.com/reel/Dfh24cUh4KF/.
 - bendoescareer (@bendoescareer), "19 Principles of UX & Animation (In under 21 seconds) pt.2" (chunk long numbers; card numbers in groups of four), https://www.instagram.com/reel/DgQPAH4xd39/ (2026-11-28).
+- W3C, WCAG 2.2 Success Criterion 1.4.8 Visual Presentation (no more than 80 characters, 40 for CJK), https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.

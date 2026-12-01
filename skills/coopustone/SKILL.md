@@ -33,7 +33,7 @@ Open the report with one line: `Focus: <modules> (from "<user text>")`.
 | breaks on resize, mobile layout, responsive, breakpoints, zoom, bigger font, text overflow, px vs rem | 跑版、縮放壞掉、手機版面、響應式、斷點、字放大、文字超出、單位 | css-units-and-breakpoints | `units` |
 | colours, contrast, hard to read, inconsistent, off-brand, hard-coded, tokens, design system, spacing, radius, shadows | 顏色、對比、看不清楚、不一致、不像品牌、寫死、token、設計系統、間距、圓角、陰影 | design-tokens-and-ai-rules-check | `tokens` |
 | dark mode, light mode, theme, theme switch, flash of wrong theme, glass, blur | 深色模式、淺色、主題、切換主題、閃一下、玻璃、毛玻璃 | theming (+ tokens for contrast) | `theming,tokens` |
-| buttons, forms, validation, dialog, modal, confirm, delete, undo, list, table, truncation, settings, copy, labels | 按鈕、表單、驗證、對話框、彈窗、確認、刪除、復原、列表、截斷、設定頁、文案 | component-patterns | `components` |
+| buttons, forms, validation, dialog, modal, confirm, delete, undo, list, table, truncation, settings, copy, labels, charts, graphs | 按鈕、表單、驗證、對話框、彈窗、確認、刪除、復原、列表、截斷、設定頁、文案、圖表 | component-patterns | `components` |
 | drag and drop, drop jumps, drag lags, spring, physics, card stack, sortable grid, label covered, dropped frames, 60fps | 拖曳、放下會跳、拖起來卡、彈簧、手感、卡片堆疊、排序格子、名稱被蓋住、掉幀 | tactile-motion (manual) + motion-principles | `motion` |
 | fonts, typography, headings, numbers jumping, line length, title, hero | 字體、字級、標題、數字跳動、行寬、主視覺標題 | typography-and-layout (manual) + units | `typography,units` |
 | **Vague:** premium, polished, modern, cleaner, looks cheap, "make it better" | 質感、高級、精緻、現代、乾淨、看起來很廉價、變好看 | design-tokens-and-ai-rules-check + typography-and-layout (then motion) | `tokens,typography` |

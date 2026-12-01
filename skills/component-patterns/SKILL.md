@@ -4,6 +4,7 @@ description: >-
   Check module for component behaviour and UI copy. Use when reviewing
   buttons, forms and validation, controls (toggle/checkbox/radio/select/
   slider), dialogs, delete/undo, lists, pagination, truncation, settings pages,
+  charts,
   or raw elements and overlays that bypass the design system's primitives.
 ---
 # Component patterns and copy (ESC-02, ESC-03, COPY, CMP)
@@ -37,6 +38,10 @@ description: >-
 15. **Toast stacking**: do not pile toasts so they cover the work. Stack them, with the newest on top.
 16. **Menu aim**: moving the pointer diagonally toward a submenu must not close the menu; give the cursor some slack. The source gives no pixel value for that slack.
 
+**Charts**
+17. **Bars for categories, lines for time.** Use bars for separate categories or a few totals; use a line only for many points over continuous time. A line across categories reads like a trend that is not there.
+18. **Never colour alone.** Each series also differs by line style (solid / dashed / dotted) or marker shape, and every series is labelled. Up/down values carry an arrow or sign, not just green/red.
+
 ## Scan
 Automated: ESC-02 raw `<button>`/`<input>` when a `Button`/`Input` primitive file exists, ESC-03 `fixed inset-0` divs or `position: fixed; inset: 0` outside Dialog/Modal/Sheet files, COPY-01 generic labels, COPY-02 uppercase buttons.
 Manual greps:
@@ -54,13 +59,16 @@ rg -n "text-overflow|truncate|line-clamp" ; rg -n "disabled=\{" --glob '*.{jsx,t
 - Do: a modal with a dimmed scrim behind it; toasts stacked, newest on top. Don't: a popup on an undimmed page, or toasts piled over the work.
 - Do: a password checklist that ticks as the person types, with error text still appearing on blur.
 - Don't: close a submenu when the pointer moves diagonally toward it.
+- Do: a bar chart for five product categories; a line chart for 30 days of revenue, each line with its own dash pattern and label.
+- Don't: a line connecting unrelated categories, or two series told apart only by red and green.
 
 ## Paste-ready prompt
 ```
-Review components and copy. Replace raw <button>/<input> and hand-built fixed inset-0 overlays with the project's Button/Input/Dialog primitives. Button labels state the action in sentence case (never OK/Yes/Submit, never ALL CAPS); one primary per view. Forms: rules as helper text, mark optional only, submit stays enabled, validate on blur, error under the field. Controls: toggle = immediate, checkbox = on submit, <=4 options radio, >=5 select. If a field has a rule checklist, tick each rule off as the person types; error messages still appear on blur. Dialogs ask the real question and name both outcomes, and dim everything behind the popup. Reversible actions get Undo instead of a confirm. Stack toasts with the newest on top; do not pile them over the work. Moving the pointer diagonally toward a submenu must not close the menu (give the cursor some slack; do not invent a pixel value). Never truncate amounts; middle-truncate file names. Settings rows show current values; chevrons only on rows that navigate. Output file:line and the fix.
+Review components and copy. Replace raw <button>/<input> and hand-built fixed inset-0 overlays with the project's Button/Input/Dialog primitives. Button labels state the action in sentence case (never OK/Yes/Submit, never ALL CAPS); one primary per view. Forms: rules as helper text, mark optional only, submit stays enabled, validate on blur, error under the field. Controls: toggle = immediate, checkbox = on submit, <=4 options radio, >=5 select. If a field has a rule checklist, tick each rule off as the person types; error messages still appear on blur. Dialogs ask the real question and name both outcomes, and dim everything behind the popup. Reversible actions get Undo instead of a confirm. Stack toasts with the newest on top; do not pile them over the work. Moving the pointer diagonally toward a submenu must not close the menu (give the cursor some slack; do not invent a pixel value). Never truncate amounts; middle-truncate file names. Settings rows show current values; chevrons only on rows that navigate. Charts: bars for categories, lines for continuous time; series also differ by line style or marker shape and carry labels, never colour alone. Output file:line and the fix.
 ```
 
 ## Sources
-- Uxy (@uxy.app), https://www.instagram.com/uxy.app/: buttons https://www.instagram.com/p/DfvX42tovIV/, forms https://www.instagram.com/p/DerLFVuB339/ https://www.instagram.com/p/DfaudXHIA9K/, controls https://www.instagram.com/p/DfTHXNfoJKC/ https://www.instagram.com/p/DfYNyUiI1JB/, undo https://www.instagram.com/p/DfDJqHvoKIy/, lists https://www.instagram.com/p/DfAuLfvIvG_/, truncation https://www.instagram.com/p/Dfx4Nj8o_Vi/, settings https://www.instagram.com/p/DfrIXMEISlV/, checkout https://www.instagram.com/p/DfFGIpYoZ97/.
+- Uxy (@uxy.app), https://www.instagram.com/uxy.app/: buttons https://www.instagram.com/p/DfvX42tovIV/, forms https://www.instagram.com/p/DerLFVuB339/ https://www.instagram.com/p/DfaudXHIA9K/, controls https://www.instagram.com/p/DfTHXNfoJKC/ https://www.instagram.com/p/DfYNyUiI1JB/, undo https://www.instagram.com/p/DfDJqHvoKIy/, lists https://www.instagram.com/p/DfAuLfvIvG_/, truncation https://www.instagram.com/p/Dfx4Nj8o_Vi/, settings https://www.instagram.com/p/DfrIXMEISlV/, checkout https://www.instagram.com/p/DfFGIpYoZ97/, bars vs lines https://www.instagram.com/p/DfjaUZxIEVL/.
+- W3C, WCAG 2.2 Success Criterion 1.4.1 Use of Color, https://www.w3.org/WAI/WCAG22/Understanding/use-of-color (series and states must not rely on colour alone).
 - Philo (@cs2pm_ghost), https://www.instagram.com/reel/DgW31LnpnTN/, and outtrue by Jakub Krehel, https://github.com/jakubkrehel/outtrue (no-rebuilt-primitives, hand-built overlays).
 - bendoescareer (@bendoescareer), "19 Principles of UX & Animation (In under 21 seconds) pt.2" (rule checklists tick as you type, scrim behind popups, toast stacking with newest on top, menu aim / diagonal slack), https://www.instagram.com/reel/DgQPAH4xd39/ (2026-11-28).

@@ -20,6 +20,7 @@ description: >-
 9. **Split shadow and stroke tokens.** Sharing one dark value for both makes edges look broken.
 10. **Tinted neutrals**: greys and shadows with a hint of hue look chosen; avoid pure #000 shadows. In light mode, higher layers get lower, softer shadows (not darker). In dark mode, separate layers by surface lightness (e.g. #000000 -> #161618 -> #232326) since shadows disappear.
 11. **Group with spacing, not borders**: 0.25-0.5rem inside a group, 1-1.5rem between groups; bordered cards ~0.75rem apart.
+12. **8pt spacing grid**: spacing and component sizes are multiples of 8 (8/16/24/32/48/64); 4 and 12 only inside small components such as badges and chips.
 
 ## Scan
 Automated: ESC-01 hex outside token files, TOK-02 contrast < 4.5:1 (literal or one-level `var()` colour + background in the same rule), TOK-03 pure-black shadows. The "Scale inventory" lists every distinct font-size and border-radius: compare with the token scale and flag off-scale values.
@@ -57,3 +58,4 @@ Do not design from a vibe. Read the attached rules file (tokens / DESIGN.md) fir
 - Philo (@cs2pm_ghost), "give the AI a rules file, then check five values", https://www.instagram.com/reel/DgByjuypCA-/ (2026-11-22); demo site Refero Styles (styles.refero.design), used as reference only per its terms.
 - Uxy (@uxy.app): one accent https://www.instagram.com/p/Dem1Gk8Mdwf/, spacing over borders https://www.instagram.com/p/Deo0M24soRy/, radius family https://www.instagram.com/p/DenZIf9M_rs/, contrast https://www.instagram.com/p/Dfx1_PeoCsG/, dark-mode layers and shadows https://www.instagram.com/p/DfLBg6_o-hq/ and https://www.instagram.com/p/DfNKXJroxzc/.
 - Charles Liu (@charles.unemployed), "20 Design Terms" (tinted neutral, OKLCH), https://www.instagram.com/reel/Dfh24cUh4KF/.
+- spec.fm, "8-Point Grid", https://spec.fm/specifics/8-pt-grid.

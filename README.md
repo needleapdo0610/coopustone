@@ -57,6 +57,7 @@ Most tools also take it as a slash command, `/coopustone <...>` (see the table b
 | dark mode, theme switch, glass | 深色模式怪怪的 | theming + tokens |
 | forms, dialogs, delete / undo, lists, copy | 表單、彈窗、刪除、文案 | component-patterns |
 | fonts, headings, jumping numbers | 字體、數字跳動 | typography-and-layout + units |
+| drag and drop jumps, springs, card stacks, dropped frames | 拖曳放下會跳、彈簧手感、掉幀 | tactile-motion + motion-principles |
 | premium, polished, looks cheap | 質感、高級、看起來廉價 | tokens + typography (then motion) |
 | feels off, not smooth | 怪怪的、不順 | motion + loading |
 | accessibility, keyboard, screen reader | 無障礙 | ux-laws + tokens + motion + components |
@@ -120,6 +121,7 @@ python3 .claude/skills/coopustone/scripts/design_check.py . --baseline .coopusto
 | [theming](skills/theming/SKILL.md) | Check (THEME) | `data-theme` with CSS variables, no flash on load, safe persistence, accessible switcher, glass fallbacks, one meaning per colour | 主題切換不閃爍、玻璃有後備 |
 | [component-patterns](skills/component-patterns/SKILL.md) | Check (ESC-02/03, COPY) | Use existing primitives. Covers button copy, forms, controls, dialogs, undo, lists, truncation and settings | 用現成元件，按鈕、表單、對話框規則 |
 | [typography-and-layout](skills/typography-and-layout/SKILL.md) | Check (TYPE) | At most 3 type sizes, tabular numbers, 65ch line length, geometric display titles | 字級、等寬數字、幾何透視標題 |
+| [tactile-motion](skills/tactile-motion/SKILL.md) | Check (TAC, manual) | Damped springs with starting constants, commit on drop with FLIP, press and drop dip, hover preview, fixed paint order for layered cards, frame budget, time-based springs, `will-change` only while dragging | 彈簧手感、放手就定案、圖層順序、60fps |
 | [mock-first-workflow](skills/mock-first-workflow/SKILL.md) | Workflow | 2-3 tryable mocks on fake data before any decision. Unverified premises get labelled, and reports use the problem / fix / prompt format | 先出可試的稿再決定 |
 | [design-handoff-spec](skills/design-handoff-spec/SKILL.md) | Workflow | Turns an approved mock into an engineering spec with tokens, states, sizes, a motion table and a11y | 核准稿轉工程規格 |
 | [design-references](skills/design-references/SKILL.md) | Workflow | Vetted reference sources and how to turn a reference into rules | 參考來源與整理格式 |

@@ -16,5 +16,5 @@ generic	skills	.agents/skills	-	-
 generic	block	AGENTS.md	-	generic/AGENTS.coopustone.md
 # detect	claude=.claude,CLAUDE.md	cursor=.cursor,.cursorrules	codex=.codex,AGENTS.md	copilot=.github/copilot-instructions.md,.github/instructions,.github/prompts,.github/skills,.github/agents	gemini=.gemini,GEMINI.md	windsurf=.windsurf,.windsurfrules,.devin	cline=.clinerules,.cline	roo=.roo,.roomodes	zed=.zed	kiro=.kiro	continue=.continue	generic=-
 # default	claude,codex
-# skills	component-patterns,coopustone,css-units-and-breakpoints,design-handoff-spec,design-references,design-review,design-tokens-and-ai-rules-check,loading-states,mock-first-workflow,motion-principles,theming,typography-and-layout,ux-laws
+# skills	component-patterns,coopustone,css-units-and-breakpoints,design-handoff-spec,design-references,design-review,design-tokens-and-ai-rules-check,loading-states,mock-first-workflow,motion-principles,tactile-motion,theming,typography-and-layout,ux-laws
 # version	0.4.0

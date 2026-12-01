@@ -34,13 +34,14 @@ Open the report with one line: `Focus: <modules> (from "<user text>")`.
 | colours, contrast, hard to read, inconsistent, off-brand, hard-coded, tokens, design system, spacing, radius, shadows | 顏色、對比、看不清楚、不一致、不像品牌、寫死、token、設計系統、間距、圓角、陰影 | design-tokens-and-ai-rules-check | `tokens` |
 | dark mode, light mode, theme, theme switch, flash of wrong theme, glass, blur | 深色模式、淺色、主題、切換主題、閃一下、玻璃、毛玻璃 | theming (+ tokens for contrast) | `theming,tokens` |
 | buttons, forms, validation, dialog, modal, confirm, delete, undo, list, table, truncation, settings, copy, labels | 按鈕、表單、驗證、對話框、彈窗、確認、刪除、復原、列表、截斷、設定頁、文案 | component-patterns | `components` |
+| drag and drop, drop jumps, drag lags, spring, physics, card stack, sortable grid, label covered, dropped frames, 60fps | 拖曳、放下會跳、拖起來卡、彈簧、手感、卡片堆疊、排序格子、名稱被蓋住、掉幀 | tactile-motion (manual) + motion-principles | `motion` |
 | fonts, typography, headings, numbers jumping, line length, title, hero | 字體、字級、標題、數字跳動、行寬、主視覺標題 | typography-and-layout (manual) + units | `typography,units` |
 | **Vague:** premium, polished, modern, cleaner, looks cheap, "make it better" | 質感、高級、精緻、現代、乾淨、看起來很廉價、變好看 | design-tokens-and-ai-rules-check + typography-and-layout (then motion) | `tokens,typography` |
 | **Vague:** feels off, something's wrong, not smooth | 怪怪的、哪裡不對、不順 | motion-principles + loading-states | `motion,loading` |
 | **Vague:** accessibility, a11y, screen reader, keyboard | 無障礙、讀屏、鍵盤操作 | ux-laws + tokens (contrast) + motion (reduced motion) + component-patterns | `ux,tokens,motion,components` |
 | (nothing), everything, full audit | （空白）、全部、整體檢查 | all modules | (no `--only`) |
 
-Manual-only modules (`typography-and-layout`, workflow skills) have no automated rules; run their "Scan" greps and "Manual checks" by hand.
+Manual-only modules (`typography-and-layout`, `tactile-motion`, workflow skills) have no automated rules; run their "Scan" greps and "Manual checks" by hand.
 If a fix would visibly change the design (new colours, layout, "premium" requests), follow `../mock-first-workflow/SKILL.md`: propose 2-3 directions before editing code.
 
 ## 1. Detect the stack (read-only, ~1 minute)
@@ -89,6 +90,7 @@ Open each routed module (all of them for a full audit) and run its "Scan" and "M
 | `../theming/SKILL.md` | THEME | data-theme + CSS variables, no flash, fallbacks, colour meanings |
 | `../component-patterns/SKILL.md` | COPY, CMP | buttons, forms, dialogs, undo, lists, truncation, settings |
 | `../typography-and-layout/SKILL.md` | TYPE | type scale, tabular numbers, line length, display-title rules |
+| `../tactile-motion/SKILL.md` | TAC | springs, commit on drop, press dip, hover preview, paint order, frame budget (manual only) |
 
 If a module folder is missing, skip it and say so in the report.
 

@@ -3,6 +3,9 @@
 New rules and changes go under **Unreleased**. Releases are dated (YYYY-MM-DD).
 
 ## Unreleased
+### Added
+- `tactile-motion` check module (TAC-01..10, docs only, no `design_check.py` rules): damped springs with starting constants for hover, drag, drop-target and press/drop dip; softer springs towards the back of a card stack; commit on drop with FLIP for neighbours instead of a post-animation re-render; drag and drop-target feedback; hover previews only on hover-capable pointers; fixed paint order (content, glass, labels); frame budget, read-before-write, time-based springs with a capped dt, and `will-change` only while dragging. Manual checks include `elementFromPoint` on every label at three widths and before/after longest-frame measurements. Sources: Quiet.md (s1dashu/quiet-md), Apple WWDC23 "Animate with springs", Paul Lewis (FLIP), web.dev, Glenn Fiedler, MDN. Estimated values (4% hover scale, 32ms dt cap) are labelled as estimates or prototype values.
+- Routing: drag/drop, spring and dropped-frame requests (EN + 繁中) now route to `tactile-motion` + `motion-principles`.
 
 ## 0.4.0 - 2026-11-30
 ### Added

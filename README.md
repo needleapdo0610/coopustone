@@ -58,6 +58,10 @@ Most tools also take it as a slash command, `/coopustone <...>` (see the table b
 | forms, dialogs, delete / undo, lists, copy, charts | 表單、彈窗、刪除、文案、圖表 | component-patterns |
 | fonts, headings, jumping numbers | 字體、數字跳動 | typography-and-layout + units |
 | drag and drop jumps, springs, card stacks, dropped frames | 拖曳放下會跳、彈簧手感、掉幀 | tactile-motion + motion-principles |
+| drag starts by accident, swipe fights scroll, snapping, overscroll | 誤觸拖曳、滑動跟捲動打架、吸附 | input-precision |
+| page jumps, back loses my place, wrong results, double submit, offline | 頁面跳動、返回位置不見、重複送出、離線 | state-continuity + loading-states |
+| can't find it, unclear link, missed message, too many notifications | 找不到、連結看不懂、通知太多 | wayfinding-and-attention + ux-laws |
+| AI assistant, suggestions, ghost text, auto-send | AI 助理、建議、自動補全、自動送出 | ai-interaction |
 | premium, polished, looks cheap | 質感、高級、看起來廉價 | tokens + typography (then motion) |
 | feels off, not smooth | 怪怪的、不順 | motion + loading |
 | accessibility, keyboard, screen reader | 無障礙 | ux-laws + tokens + motion + components |
@@ -114,7 +118,7 @@ python3 .claude/skills/coopustone/scripts/design_check.py . --baseline .coopusto
 | [coopustone](skills/coopustone/SKILL.md) | **Entry point** | Routes `coopustone <what to improve>` to the right modules, or runs a full audit when nothing follows. Detects the stack and checks the three escapes first (hard-coded colours, rebuilt primitives, hand-built overlays). Writes a focused report, offers auto-fix, keeps the baseline ratchet, and asks for a human screenshot review | 打「coopustone + 想改善的地方」就只查相關項目；空白就全案稽核 |
 | [design-review](skills/design-review/SKILL.md) | Alias | The v0.1 name, which now points to `coopustone` | 舊名稱，轉到 coopustone |
 | [motion-principles](skills/motion-principles/SKILL.md) | Check (MOT) | UI animation <= 300ms, never linear, ease-out for enter/exit, `scale(0.95)` entrances, `0.97` press, reduced motion, frequency rule | 動效 300ms 內、不用 linear、尊重減少動態 |
-| [ux-laws](skills/ux-laws/SKILL.md) | Check (HIT) | Hit areas >= 2.75rem / 44px, plus Fitts, Hick, Miller, Doherty, Postel and Jakob | 點擊區至少 2.75rem，與常用 UX 法則 |
+| [ux-laws](skills/ux-laws/SKILL.md) | Check (HIT, UX) | Hit areas >= 2.75rem / 44px, plus Fitts, Hick, Miller, Doherty, Postel and Jakob, gulfs, modes, mental models, Tesler, signifiers, peak-end, poka-yoke, visible focus and low viscosity | 點擊區至少 2.75rem，與常用 UX 法則 |
 | [loading-states](skills/loading-states/SKILL.md) | Check (LOAD) | No loader under 300ms, keep it >= 500ms once shown, skeleton vs spinner, per-block empty and error states, optimistic updates | 300ms 內不出 loader、出現至少 500ms |
 | [css-units-and-breakpoints](skills/css-units-and-breakpoints/SKILL.md) | Check (UNIT) | rem for text, % for layout, px for borders, px breakpoints, buttons that grow, font-scale test at 100/125/140% | 字用 rem、框線用 px、斷點用 px |
 | [design-tokens-and-ai-rules-check](skills/design-tokens-and-ai-rules-check/SKILL.md) | Check (ESC-01, TOK) | Tokens instead of literals, 4.5:1 contrast, one accent, radius and shadow rules, and the five-value check for AI output | 用 token、對比 4.5:1、五個值驗收 AI |
@@ -122,6 +126,10 @@ python3 .claude/skills/coopustone/scripts/design_check.py . --baseline .coopusto
 | [component-patterns](skills/component-patterns/SKILL.md) | Check (ESC-02/03, COPY) | Use existing primitives. Covers button copy, forms, controls, dialogs, undo, lists, truncation, settings and charts | 用現成元件，按鈕、表單、對話框、圖表規則 |
 | [typography-and-layout](skills/typography-and-layout/SKILL.md) | Check (TYPE) | At most 3 type sizes, tabular numbers, 65ch line length, geometric display titles | 字級、等寬數字、幾何透視標題 |
 | [tactile-motion](skills/tactile-motion/SKILL.md) | Check (TAC, manual) | Damped springs with starting constants, commit on drop with FLIP, press and drop dip, hover preview, fixed paint order for layered cards, frame budget, time-based springs, `will-change` only while dragging | 彈簧手感、放手就定案、圖層順序、60fps |
+| [input-precision](skills/input-precision/SKILL.md) | Check (INP, manual) | Drag threshold, gesture and axis lock, pointer capture and cancel, haptics, momentum, scroll snap and detents, rubber-banding and overscroll, hover intent, steering and the safe triangle, bimanual asymmetry | 拖曳門檻、手勢判斷、吸附、橡皮筋、安全三角 |
+| [state-continuity](skills/state-continuity/SKILL.md) | Check (STA, manual) | Scroll anchoring and restore, URL as view state, latest input wins, idempotency, single source of truth, stale-while-revalidate, CRDT collaboration, offline | 捲動錨定、URL 狀態、冪等、離線 |
+| [wayfinding-and-attention](skills/wayfinding-and-attention/SKILL.md) | Check (WAY, manual) | Information scent, facets, motion budget, banner blindness, figure and ground, wayfinding, calm technology | 資訊氣味、注意力、導引、靜態科技 |
+| [ai-interaction](skills/ai-interaction/SKILL.md) | Check (AI, manual) | Start and stop, ask or do less, adjustable autonomy with an explicit-click floor, trust calibration, human in the loop, ghost text, diff review, visible context, generative UI | 啟停、先問再做、自動化程度、AI 建議與審查 |
 | [mock-first-workflow](skills/mock-first-workflow/SKILL.md) | Workflow | 2-3 tryable mocks on fake data before any decision. Unverified premises get labelled, and reports use the problem / fix / prompt format | 先出可試的稿再決定 |
 | [design-handoff-spec](skills/design-handoff-spec/SKILL.md) | Workflow | Turns an approved mock into an engineering spec with tokens, states, sizes, a motion table and a11y | 核准稿轉工程規格 |
 | [design-references](skills/design-references/SKILL.md) | Workflow | Vetted reference sources and how to turn a reference into rules | 參考來源與整理格式 |
@@ -164,6 +172,7 @@ The rules come from these public sources, credited per skill:
 - Bhavesh Bafana ([@coding_gyaan.ai](https://www.instagram.com/coding_gyaan.ai/)): CSS units.
 - A Designer ([@a_designer_my](https://www.instagram.com/a_designer_my/)): geometric title typography.
 - Anthropic [knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins): the design-handoff format.
+- VaneAILab ([@VaneAILab](https://x.com/VaneAILab)): the 130-term UI/UX vocabulary list used to find gaps; every rule it led to cites its own published source.
 - Kombai Gallery, Mobbin, Apple HIG, Material Design, WCAG 2.2.
 
 These skills paraphrase and summarise their sources. They don't reproduce any source's media.

@@ -5,6 +5,7 @@ description: >-
   keyframes, Framer Motion / Motion, Tailwind duration/ease classes, tooltips,
   popovers, hover effects or reduced-motion support. Enforces <=300ms, no
   linear easing, ease-out for enter/exit, and prefers-reduced-motion.
+  Also covers velocity continuity and object permanence.
 ---
 # Motion principles (MOT)
 
@@ -28,6 +29,8 @@ description: >-
 17. **Drag elevation**: a picked-up item should lift off the page; shadow and tilt show it is being held. Use existing shadow tokens; the source gives no shadow or tilt values.
 18. **Inertial scrolling**: a flick on a map or custom scroller should keep gliding and then slow to a stop, not end in a dead stop. The source gives no deceleration value.
 19. **Change blindness**: if an important change happens quietly in a corner (for example a cart count), animate it so it is seen (for example, fly the added item to the cart). Do not leave it as a silent badge update.
+20. **MOT-20 Continuous velocity.** When an animation is interrupted, or starts as a gesture ends, its starting velocity equals the current velocity. A jump in position or in speed at the handoff feels unnatural; the goal is continuous position and velocity (Apple WWDC23: the toggle knob that starts and ends with a jump in velocity "doesn't feel right"). Springs retarget from current state (tactile-motion TAC-01); for other animation libraries start the new animation from the current computed value and the measured velocity. Pass: sample the element every frame across an interruption (rAF probe); there is no step in position and no step in speed at the handoff beyond a tolerance you write down in the test (not from a source). Reduced motion: jump to the end state, as in rule 3.
+21. **MOT-21 Symmetric paths (object permanence).** Things that leave and re-enter view do so along the same path: something that goes out one way comes back from where it went (Apple WWDC18, "spatial consistency", compared with object persistence in the physical world). This also holds for the shared-element transition (rule 15). Pass: a drawer or sheet that opened from the right closes to the right; a card dismissed downwards returns from below; an item removed from a list and restored by Undo returns to its old position (the Undo case is an application, not quoted).
 
 ## Scan
 Automated (`design_check.py`): MOT-01 linear, MOT-02 > 300ms, MOT-03 no reduced-motion handling, MOT-04 `scale(0)`, MOT-05 hover without `(hover: hover)`, MOT-06 layout-property transitions.
@@ -48,6 +51,8 @@ Note: Framer Motion `duration` is in **seconds** (0.3 = 300ms). Check JS motion 
 - A tap on a card/image uses a shared-element transition (same picture grows into the next page).
 - Dragged items stay under the finger, lift off with shadow and tilt, and do not trail.
 - Flick scrolling glides to a stop; important corner changes (add-to-cart and similar) are animated so they are seen.
+- Interrupt every spring and transition mid-flight; record positions per frame and look for a step in speed (MOT-20).
+- Open and close each overlay; watch that exit retraces entry (MOT-21).
 
 ## Do / Don't
 - Do: `transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);`
@@ -63,7 +68,7 @@ Note: Framer Motion `duration` is in **seconds** (0.3 = 300ms). Check JS motion 
 
 ## Paste-ready prompt
 ```
-Audit and fix all UI motion in this project. Rules: every UI animation <= 300ms (loops and celebrations excepted); never linear except progress bars and spinners; ease-out for enter/exit, ease-in-out for on-screen moves, custom cubic-bezier tokens; entrances start at scale(0.95)+opacity 0, never scale(0); buttons scale(0.97) on :active; popovers grow from their trigger via transform-origin; no animation on keyboard-driven moves or controls used all day; hover only inside @media (hover: hover) and (pointer: fine); animate transform/opacity, not layout; stagger groups but land within 300ms; honour prefers-reduced-motion by removing movement. Shared-element transitions: the tapped card grows into the next page with the same picture the whole way. Dragged items stay under the finger, never trail, and lift off with shadow and tilt (existing shadow tokens only). Flick scrolling glides to a stop rather than a dead stop. Animate quiet corner changes so they are seen (for example, fly an item to the cart). Do not invent shadow, tilt or deceleration values. List each change as file:line, before -> after.
+Audit and fix all UI motion in this project. Rules: every UI animation <= 300ms (loops and celebrations excepted); never linear except progress bars and spinners; ease-out for enter/exit, ease-in-out for on-screen moves, custom cubic-bezier tokens; entrances start at scale(0.95)+opacity 0, never scale(0); buttons scale(0.97) on :active; popovers grow from their trigger via transform-origin; no animation on keyboard-driven moves or controls used all day; hover only inside @media (hover: hover) and (pointer: fine); animate transform/opacity, not layout; stagger groups but land within 300ms; honour prefers-reduced-motion by removing movement. Shared-element transitions: the tapped card grows into the next page with the same picture the whole way. Dragged items stay under the finger, never trail, and lift off with shadow and tilt (existing shadow tokens only). Flick scrolling glides to a stop rather than a dead stop. Animate quiet corner changes so they are seen (for example, fly an item to the cart). Do not invent shadow, tilt or deceleration values. List each change as file:line, before -> after. Also check velocity continuity on interruption and object permanence.
 ```
 
 ## Sources
@@ -72,3 +77,5 @@ Audit and fix all UI motion in this project. Rules: every UI animation <= 300ms 
 - Charles Liu, "20 Design Terms You Should Know" (origin-aware, interruptible, stagger, ease-out), https://www.instagram.com/reel/Dfh24cUh4KF/.
 - Frequency-of-use rule as popularised by Emil Kowalski (animations.dev).
 - bendoescareer (@bendoescareer), "19 Principles of UX & Animation (In under 21 seconds) pt.2" (shared-element transition, drag stays under the finger, drag elevation, inertial scrolling, animate changes so they are seen), https://www.instagram.com/reel/DgQPAH4xd39/ (2026-11-28).
+- Apple, "Animate with springs", WWDC23 (continuous position and velocity; fetched), https://developer.apple.com/videos/play/wwdc2023/10158/.
+- Apple, "Designing Fluid Interfaces", WWDC18 (redirection and interruption; spatial consistency, symmetric paths; fetched), https://developer.apple.com/videos/play/wwdc2018/803/.

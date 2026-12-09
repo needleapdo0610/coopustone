@@ -36,12 +36,16 @@ Open the report with one line: `Focus: <modules> (from "<user text>")`.
 | buttons, forms, validation, dialog, modal, confirm, delete, undo, list, table, truncation, settings, copy, labels, charts, graphs | 按鈕、表單、驗證、對話框、彈窗、確認、刪除、復原、列表、截斷、設定頁、文案、圖表 | component-patterns | `components` |
 | drag and drop, drop jumps, drag lags, spring, physics, card stack, sortable grid, label covered, dropped frames, 60fps | 拖曳、放下會跳、拖起來卡、彈簧、手感、卡片堆疊、排序格子、名稱被蓋住、掉幀 | tactile-motion (manual) + motion-principles | `motion` |
 | fonts, typography, headings, numbers jumping, line length, title, hero | 字體、字級、標題、數字跳動、行寬、主視覺標題 | typography-and-layout (manual) + units | `typography,units` |
+| drag starts by accident, swipe fights scroll, drag stuck, submenu closes, flick feels dead, snap, overscroll, detents | 誤觸拖曳、滑動跟捲動打架、拖到一半卡住、子選單消失、慣性、吸附、橡皮筋 | input-precision (manual) | `ux` |
+| page jumps while reading, back loses my place, wrong search results, double submit, duplicates, blank offline, focus lost, shareable link, stale data, collaboration | 閱讀時跳動、返回後位置不見、搜尋結果不對、重複送出、離線白畫面、焦點跑掉、分享連結、資料過期、協作 | state-continuity (manual) + loading-states | `loading` |
+| can't find, unclear link, where am I, message missed, filters, keeps moving, too many notifications | 找不到、連結看不懂、我在哪、訊息沒人看到、篩選、一直在動、通知太多 | wayfinding-and-attention (manual) + ux-laws | `ux` |
+| AI assistant, agent, suggestions, ghost text, autofill, auto-send, generative UI | AI 助理、代理、建議、自動補全、自動填、自動送出、生成式介面 | ai-interaction (manual) | (manual only) |
 | **Vague:** premium, polished, modern, cleaner, looks cheap, "make it better" | 質感、高級、精緻、現代、乾淨、看起來很廉價、變好看 | design-tokens-and-ai-rules-check + typography-and-layout (then motion) | `tokens,typography` |
 | **Vague:** feels off, something's wrong, not smooth | 怪怪的、哪裡不對、不順 | motion-principles + loading-states | `motion,loading` |
 | **Vague:** accessibility, a11y, screen reader, keyboard | 無障礙、讀屏、鍵盤操作 | ux-laws + tokens (contrast) + motion (reduced motion) + component-patterns | `ux,tokens,motion,components` |
 | (nothing), everything, full audit | （空白）、全部、整體檢查 | all modules | (no `--only`) |
 
-Manual-only modules (`typography-and-layout`, `tactile-motion`, workflow skills) have no automated rules; run their "Scan" greps and "Manual checks" by hand.
+Manual-only modules (`typography-and-layout`, `tactile-motion`, `input-precision`, `state-continuity`, `wayfinding-and-attention`, `ai-interaction`, workflow skills) have no automated rules; run their "Scan" greps and "Manual checks" by hand.
 If a fix would visibly change the design (new colours, layout, "premium" requests), follow `../mock-first-workflow/SKILL.md`: propose 2-3 directions before editing code.
 
 ## 1. Detect the stack (read-only, ~1 minute)
@@ -83,14 +87,18 @@ Open each routed module (all of them for a full audit) and run its "Scan" and "M
 | Module | Rule ids | What it enforces |
 |---|---|---|
 | `../motion-principles/SKILL.md` | MOT | <=300ms, never linear, ease-out in/out, reduced motion, frequency rule |
-| `../ux-laws/SKILL.md` | HIT, UX | 44px / 2.75rem hit areas, Fitts, Hick, Miller, Doherty, Jakob, Postel |
+| `../ux-laws/SKILL.md` | HIT, UX | 44px / 2.75rem hit areas, Fitts, Hick, Miller, Doherty, Jakob, Postel, gulfs, modes, mental models, Tesler, signifiers, peak-end, visible focus, viscosity |
 | `../loading-states/SKILL.md` | LOAD | 300ms show delay, 500ms minimum, skeleton vs spinner, empty/error states |
 | `../css-units-and-breakpoints/SKILL.md` | UNIT | rem text, px borders, px breakpoints, growing buttons, font-scale test |
 | `../design-tokens-and-ai-rules-check/SKILL.md` | TOK | tokens over hex, 4.5:1 contrast, one accent, radius/shadow rules, five-value check |
 | `../theming/SKILL.md` | THEME | data-theme + CSS variables, no flash, fallbacks, colour meanings |
-| `../component-patterns/SKILL.md` | COPY, CMP | buttons, forms, dialogs, undo, lists, truncation, settings |
+| `../component-patterns/SKILL.md` | COPY, CMP | buttons, forms, dialogs, focus trap and return, roving tabindex, friction, interruption levels, dark patterns, command palette, undo, lists, truncation, settings |
 | `../typography-and-layout/SKILL.md` | TYPE | type scale, tabular numbers, line length, display-title rules |
 | `../tactile-motion/SKILL.md` | TAC | springs, commit on drop, press dip, hover preview, paint order, frame budget (manual only) |
+| `../input-precision/SKILL.md` | INP | drag threshold, gesture and axis lock, pointer capture, detents, scroll snap, overscroll, hover intent, safe triangle (manual only) |
+| `../state-continuity/SKILL.md` | STA | scroll anchoring and restore, URL state, latest input wins, idempotency, stale-while-revalidate, offline (manual only) |
+| `../wayfinding-and-attention/SKILL.md` | WAY | information scent, facets, attention budget, banner blindness, wayfinding, calm technology (manual only) |
+| `../ai-interaction/SKILL.md` | AI | stop and dismiss, ask or do less, adjustable autonomy, human in the loop, ghost text, diff review, context (manual only) |
 
 If a module folder is missing, skip it and say so in the report.
 

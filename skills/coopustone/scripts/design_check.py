@@ -17,6 +17,8 @@ Rule ids match the check modules in ../../<module>/SKILL.md.
 e.g. --only motion,ux-laws  or  --only loading  or  --only ESC,TOK-02.
 Short aliases: motion, ux (hit), loading, units (css), tokens (color, colour, escapes),
 theming (theme, dark), components (copy), typography (type). "all" = no filter.
+A skill folder with no automated rules (typography-and-layout, tactile-motion, ...)
+is a valid --only name and selects no automated findings.
 """
 import json
 import os
@@ -94,6 +96,12 @@ def resolve_only(spec):
     """Return the set of rule ids selected by --only, or None for no filter. Raises ValueError on unknown names."""
     if not spec:
         return None
+    skills_root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    skill_names = set()
+    if os.path.isdir(skills_root):
+        for folder in os.listdir(skills_root):
+            if os.path.isfile(os.path.join(skills_root, folder, "SKILL.md")):
+                skill_names.add(folder)
     selected = set()
     for raw in spec.split(","):
         name = raw.strip()
@@ -109,8 +117,8 @@ def resolve_only(spec):
         by_module = {r for r, v in RULES.items() if v[1] == module}
         by_id = {r for r in RULES if r == name.upper() or r.startswith(name.upper().rstrip("-") + "-")}
         if not (by_module or by_id):
-            if module == "typography-and-layout":
-                continue  # module exists but has no automated rules yet; manual checks only
+            if module in skill_names:
+                continue  # skill exists but has no automated rules yet; manual checks only
             raise ValueError(f"unknown module or rule for --only: {name}")
         selected |= by_module | by_id
     return selected

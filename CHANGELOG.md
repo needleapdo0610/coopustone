@@ -3,6 +3,8 @@
 New rules and changes go under **Unreleased**. Releases are dated (YYYY-MM-DD).
 
 ## Unreleased
+### Fixed
+- `design_check.py --only` accepts every skill folder name. Manual-only modules (`tactile-motion`, `input-precision`, `state-continuity`, `wayfinding-and-attention`, `ai-interaction`, and the workflow skills) used to exit 2 as unknown; they now select no automated findings, the same as `typography-and-layout`.
 ### Added
 - Added `input-precision` (INP-01..13), `state-continuity` (STA-01..15), `wayfinding-and-attention` (WAY-01..08) and `ai-interaction` (AI-01..10) modules, docs only, no `design_check.py` rules. Each rule has a pass line and a cited source; terms without a source are listed as "Source not found" and have no rule (input buffering, visual weight).
 - `ux-laws`: UX-13..29 (gulfs, modes, natural mapping, recognition over recall, premature commitment, situational limits, mental model, Tesler, grouping, signifiers, peak-end, poka-yoke, edge targets, thumb zone, visible keyboard focus, low viscosity). Viscosity is Green's "resistance to change: the cost of making small changes", with a pass line.

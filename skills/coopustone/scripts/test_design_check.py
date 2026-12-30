@@ -74,6 +74,20 @@ class FixtureTests(unittest.TestCase):
         for alias, module in dc.ALIASES.items():
             self.assertTrue(os.path.isfile(os.path.join(skills, module, "SKILL.md")), f"{alias} -> {module}")
 
+    def test_only_accepts_every_skill_folder_name(self):
+        # README and SKILL.md say --only takes full module names. Manual-only
+        # modules have no RULES rows; they must still resolve, not exit 2.
+        skills = os.path.normpath(os.path.join(HERE, "..", ".."))
+        automated = {module for _, module, _, _ in dc.RULES.values()}
+        for name in sorted(os.listdir(skills)):
+            if not os.path.isfile(os.path.join(skills, name, "SKILL.md")):
+                continue
+            selected = dc.resolve_only(name)
+            if name in automated:
+                self.assertTrue(selected, name)
+            else:
+                self.assertEqual(selected, set(), name)
+
     def test_cli_only_exit_codes(self):
         import subprocess, sys
         bad = os.path.join(HERE, "fixtures", "bad")
@@ -82,6 +96,7 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(run("--only", "loading").returncode, 0)   # warnings only
         self.assertEqual(run("--only", "motion").returncode, 1)    # MOT-03 is an error
         self.assertEqual(run("--only", "nope").returncode, 2)
+        self.assertEqual(run("--only", "tactile-motion").returncode, 0)
         self.assertIn("focus: loading", run("--only=loading").stdout)
 
     def test_contrast_math(self):

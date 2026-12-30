@@ -3,6 +3,8 @@
 New rules and changes go under **Unreleased**. Releases are dated (YYYY-MM-DD).
 
 ## Unreleased
+### Fixed
+- `design_check.py --only` accepts every skill folder name. Manual-only modules (`tactile-motion`, `input-precision`, `state-continuity`, `wayfinding-and-attention`, `ai-interaction`, and the workflow skills) used to exit 2 as unknown; they now select no automated findings, the same as `typography-and-layout`.
 ### Added
 - GitHub Actions workflow `.github/workflows/test.yml` runs the checker tests and `python3 -m unittest discover -s tests` on pushes to `main` and on pull requests.
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """install.sh in temp projects, one per tool (stdlib unittest; needs bash)."""
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -55,6 +56,30 @@ def wr(path, text):
         f.write(text)
 
 
+def case_inside_command_substitution(text):
+    """Line numbers of `case` inside `$(...)`. macOS bash 3.2 cannot parse that."""
+    hits = []
+    i = 0
+    while True:
+        start = text.find("$(", i)
+        if start < 0:
+            return hits
+        depth = 1
+        j = start + 2
+        while j < len(text) and depth:
+            if text.startswith("$(", j):
+                depth += 1
+                j += 2
+                continue
+            if text[j] == ")":
+                depth -= 1
+            j += 1
+        body = text[start + 2:j - 1]
+        if re.search(r"\bcase\b", body):
+            hits.append(text.count("\n", 0, start) + 1)
+        i = start + 2
+
+
 class InstallTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -71,6 +96,11 @@ class InstallTests(unittest.TestCase):
     def test_script_parses_under_bash_n(self):
         r = subprocess.run([BASH, "-n", INSTALL], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_no_case_inside_command_substitution(self):
+        # bash -n on Linux bash 5 accepts `case` inside `$(...)`; macOS bash 3.2 does not.
+        hits = case_inside_command_substitution(rd(INSTALL))
+        self.assertEqual(hits, [], "install.sh:%s: move `case` out of `$(...)` for macOS bash 3.2" % hits)
 
     def test_each_tool_install_and_uninstall(self):
         for tool, paths in EXPECT.items():

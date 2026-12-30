@@ -151,7 +151,7 @@ Every check module has the same parts: **Rules** (numbers are the pass/fail line
 
 Every result is a heuristic, and the agent confirms each one in the file before reporting it. Lint is not visual QA. Rules can't judge whether a layout looks good, so every report ends by asking a person to review screenshots.
 
-Tests: `python3 skills/coopustone/scripts/test_design_check.py` (checker, fixtures in `skills/coopustone/scripts/fixtures/`) and `python3 -m unittest discover -s tests` (adapters are up to date; installer for every tool).
+Tests: `python3 skills/coopustone/scripts/test_design_check.py` (checker, fixtures in `skills/coopustone/scripts/fixtures/`) and `python3 -m unittest discover -s tests` (adapters are up to date; installer for every tool). GitHub Actions runs those two commands on every push to `main` and on every pull request.
 
 ## Adding or updating a rule
 
